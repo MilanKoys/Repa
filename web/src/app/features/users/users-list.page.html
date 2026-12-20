@@ -10,7 +10,7 @@
     </a>
   </header>
 <div class="f1">
-    <label class="f1__search">
+    <label class="search-field f1__search">
       <span class="visually-hidden">Search users</span>
       <app-icon [name]="Icon.Search" />
       <input type="search" class="field__input" placeholder="Search by name or email" [value]="search()" (input)="onSearch($event)" />
@@ -25,13 +25,9 @@
         </select>
     </label>
     @if (disabledCount()) {
-      <label class="f1__filter">
-        <span class="f1__label">Accounts</span>
-        <select class="field__input" (change)="onAccountFilter($event)" data-testid="account-filter">
-          <option [value]="AccountFilter.All" [selected]="accountFilter() === AccountFilter.All">All accounts</option>
-          <option [value]="AccountFilter.Active" [selected]="accountFilter() === AccountFilter.Active">Active</option>
-          <option [value]="AccountFilter.Disabled" [selected]="accountFilter() === AccountFilter.Disabled">Disabled ({{ disabledCount() }})</option>
-        </select>
+      <label class="f1__toggle">
+        <input type="checkbox" class="switch" role="switch" [checked]="showDisabled()" (change)="onShowDisabled($event)" data-testid="show-disabled" />
+        <span>Show disabled <span class="f1__toggle-count">{{ disabledCount() }}</span></span>
       </label>
     }
     <p class="f1__count" aria-live="polite">{{ filteredUsers().length }} of {{ users().length }} {{ users().length === 1 ? 'user' : 'users' }}</p>
@@ -57,8 +53,8 @@
       }
     </div>
   } @else {
-    <ul class="lv2__list">
-      @for (user of filteredUsers(); track user.id) {
+    <ul class="lv2__list" #list>
+      @for (user of pagedUsers(); track user.id) {
         <li class="lv2__card" [class.lv2__card--disabled]="user.disabled" data-testid="user-row">
           <span class="lv2__initials" aria-hidden="true">{{ user.firstName.slice(0, 1) }}{{ user.lastName.slice(0, 1) }}</span>
           <div>
@@ -96,6 +92,9 @@
           </li>
       }
     </ul>
+    @if (filteredUsers().length > PAGE_SIZE) {
+      <app-pagination [page]="page()" [pageSize]="PAGE_SIZE" [total]="filteredUsers().length" label="User pages" (pageChange)="goToPage($event)" />
+    }
   }
 </div>
 

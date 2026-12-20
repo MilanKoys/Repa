@@ -7,7 +7,7 @@ import { TEST_ADMIN, TEST_USER, storeSession } from '../../../testing/auth-fixtu
 import { click, query, queryAll, settle, text } from '../../../testing/dom';
 import { authInterceptor } from '../../core/auth/auth.interceptor';
 import { ToastService } from '../../core/ui/toast.service';
-import { AccountFilter, UsersListPage } from './users-list.page';
+import { USERS_PAGE_SIZE, UsersListPage } from './users-list.page';
 
 const OTHER: User = {
   ...TEST_USER,
@@ -118,28 +118,84 @@ describe('UsersListPage', () => {
     expect(rowNames()).toEqual(['Alan Turing']);
   });
 
-  it('marks disabled accounts and can show only them', async () => {
+  it('hides disabled accounts until "Show disabled" is switched on', async () => {
     await setup();
     await loadWith([TEST_ADMIN, { ...OTHER, disabled: true }, TEST_USER]);
+    expect(rowNames()).toEqual(['Grace Hopper', 'Ada Lovelace']);
+    expect(text(fixture, '.f1__count')).toBe('2 of 3 users');
+
+    const toggle = query<HTMLInputElement>(fixture, '[data-testid=show-disabled]')!;
+    expect(toggle.checked).toBe(false);
+    expect(toggle.closest('label')!.textContent).toContain('Show disabled 1');
+    toggle.click();
+    await fixture.whenStable();
+
+    expect(rowNames()).toEqual(['Grace Hopper', 'Alan Turing', 'Ada Lovelace']);
     expect(rows()[1]!.querySelector('[data-testid=disabled-badge]')).not.toBeNull();
     expect(rows()[1]!.classList).toContain('lv2__card--disabled');
-
-    const select = query<HTMLSelectElement>(fixture, '[data-testid=account-filter]')!;
-    select.value = AccountFilter.Disabled;
-    select.dispatchEvent(new Event('change'));
-    await fixture.whenStable();
-    expect(rowNames()).toEqual(['Alan Turing']);
-
-    select.value = AccountFilter.Active;
-    select.dispatchEvent(new Event('change'));
-    await fixture.whenStable();
-    expect(rowNames()).toEqual(['Grace Hopper', 'Ada Lovelace']);
   });
 
-  it('hides the accounts filter when no account is disabled', async () => {
+  it('offers no switch when no account is disabled', async () => {
     await setup();
     await loadWith(USERS);
-    expect(query(fixture, '[data-testid=account-filter]')).toBeNull();
+    expect(query(fixture, '[data-testid=show-disabled]')).toBeNull();
+  });
+
+  describe('paging', () => {
+    /** Students named Student 01, 02, … so the order is predictable. */
+    const many = (count: number): User[] =>
+      Array.from({ length: count }, (_, i) => ({
+        ...TEST_USER,
+        id: `65f1000000000000000000${String(i).padStart(2, '0')}`,
+        email: `s${i}@test.local`,
+        firstName: 'Student',
+        lastName: String(i + 1).padStart(2, '0'),
+      }));
+    const pageButton = (label: string) =>
+      queryAll<HTMLButtonElement>(fixture, '[data-testid=page]').find((b) => b.textContent!.trim() === label)!;
+
+    it('shows one page at a time with a pager', async () => {
+      await setup();
+      await loadWith(many(USERS_PAGE_SIZE + 5));
+      expect(rows()).toHaveLength(USERS_PAGE_SIZE);
+      expect(text(fixture, '.pager__range')).toBe(`Showing 1–${USERS_PAGE_SIZE} of ${USERS_PAGE_SIZE + 5}`);
+      expect(pageButton('1').getAttribute('aria-current')).toBe('page');
+      expect(query<HTMLButtonElement>(fixture, '[data-testid=page-prev]')!.disabled).toBe(true);
+
+      await click(fixture, '[data-testid=page-next]');
+      expect(rowNames()).toEqual(['Student 26', 'Student 27', 'Student 28', 'Student 29', 'Student 30']);
+      expect(pageButton('2').getAttribute('aria-current')).toBe('page');
+      expect(query<HTMLButtonElement>(fixture, '[data-testid=page-next]')!.disabled).toBe(true);
+    });
+
+    it('goes back to the first page when the filters change', async () => {
+      await setup();
+      await loadWith(many(USERS_PAGE_SIZE + 5));
+      pageButton('2').click();
+      await fixture.whenStable();
+      await search('student');
+      expect(rowNames()[0]).toBe('Student 01');
+    });
+
+    it('needs no pager for a single page', async () => {
+      await setup();
+      await loadWith(many(USERS_PAGE_SIZE));
+      expect(query(fixture, 'app-pagination')).toBeNull();
+    });
+
+    it('collapses long page lists around the current page', async () => {
+      await setup();
+      await loadWith(many(USERS_PAGE_SIZE * 8));
+      const labels = () => [...query(fixture, '.pager__pages')!.querySelectorAll('[data-testid=page], .pager__gap')].map((el) => el.textContent!.trim());
+      expect(labels()).toEqual(['1', '2', '…', '8']);
+      pageButton('2').click();
+      await fixture.whenStable();
+      pageButton('3').click();
+      await fixture.whenStable();
+      pageButton('4').click();
+      await fixture.whenStable();
+      expect(labels()).toEqual(['1', '…', '3', '4', '5', '…', '8']);
+    });
   });
 
   it('explains when nothing matches', async () => {

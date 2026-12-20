@@ -32,22 +32,13 @@
   background: var(--color-surface);
 }
 .f1__search {
-  position: relative;
   flex: 1 1 16rem;
   max-width: 26rem;
-  color: var(--color-text-muted);
 }
-.f1__search app-icon {
-  position: absolute;
-  left: var(--space-3);
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.f1__search .field__input {
-  height: 2.5rem;
-  padding-left: 2.25rem;
-}
+/* "Show disabled": a switch, off by default so disabled accounts stay out of the way. */
+.f1__toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+.f1__toggle-count { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+
 .f1__filter {
   display: flex;
   align-items: center;
@@ -98,6 +89,8 @@
 }
 .lv2__list {
   display: grid;
+  /* Changing page scrolls here; keep it clear of the sticky top bar. */
+  scroll-margin-top: calc(var(--topbar-height, 0px) + var(--space-4));
   gap: var(--space-3);
   margin: var(--space-4) 0 0;
   padding: 0;
