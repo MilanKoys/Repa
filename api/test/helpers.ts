@@ -7,13 +7,17 @@ import { connectDb } from '../src/config/db.js';
 import { hashPassword } from '../src/auth/password.js';
 import { signAccessToken } from '../src/auth/tokens.js';
 import type { MailMessage, Mailer } from '../src/mail/mailer.js';
+import { AttendanceWeekModel } from '../src/models/attendance-week.model.js';
 import { PasswordResetTokenModel } from '../src/models/password-reset-token.model.js';
+import { SeasonModel } from '../src/models/season.model.js';
 import { UserModel } from '../src/models/user.model.js';
 
 export interface TestContext {
   baseUrl: string;
   /** Every email the app tried to send, newest last. */
   sentEmails: MailMessage[];
+  /** Sets the date the app considers "today" (YYYY-MM-DD). */
+  setToday: (date: string) => void;
   /** fetch() against the test server with JSON + optional bearer token. */
   request: (path: string, options?: RequestOptions) => Promise<TestResponse>;
   close: () => Promise<void>;
@@ -38,13 +42,19 @@ export interface TestResponse {
 export async function startTestServer(): Promise<TestContext> {
   await connectDb();
   await mongoose.connection.dropDatabase();
-  await Promise.all([UserModel.syncIndexes(), PasswordResetTokenModel.syncIndexes()]);
+  await Promise.all(
+    [UserModel, PasswordResetTokenModel, SeasonModel, AttendanceWeekModel].map((model) => model.syncIndexes()),
+  );
 
   const sentEmails: MailMessage[] = [];
   const mailer: Mailer = { send: async (message) => void sentEmails.push(message) };
+  let today = DEFAULT_TODAY;
+  const setToday = (date: string) => {
+    today = date;
+  };
 
   const server: Server = await new Promise((resolve) => {
-    const s = createApp({ mailer }).listen(0, () => resolve(s));
+    const s = createApp({ mailer, today: () => today }).listen(0, () => resolve(s));
   });
   const { port } = server.address() as AddressInfo;
   const baseUrl = `http://127.0.0.1:${port}`;
@@ -70,8 +80,11 @@ export async function startTestServer(): Promise<TestContext> {
     await mongoose.disconnect();
   };
 
-  return { baseUrl, sentEmails, request, close };
+  return { baseUrl, sentEmails, setToday, request, close };
 }
+
+/** The date tests run "on" unless they call setToday (a Wednesday). */
+export const DEFAULT_TODAY = '2026-09-16';
 
 /** Default class of users made by createTestUser. */
 export const TEST_CLASS = 1;

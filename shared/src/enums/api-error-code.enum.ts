@@ -8,5 +8,10 @@ export enum ApiErrorCode {
   CannotDeleteSelf = 'CANNOT_DELETE_SELF',
   CannotRemoveOwnAdminRole = 'CANNOT_REMOVE_OWN_ADMIN_ROLE',
   InvalidResetToken = 'INVALID_RESET_TOKEN',
+  NoActiveSeason = 'NO_ACTIVE_SEASON',
+  WeekLocked = 'WEEK_LOCKED',
+  WeekNotUnlocked = 'WEEK_NOT_UNLOCKED',
+  InvalidWeekStatus = 'INVALID_WEEK_STATUS',
+  SeasonInUse = 'SEASON_IN_USE',
   InternalError = 'INTERNAL_ERROR',
 }

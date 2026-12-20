@@ -12,6 +12,8 @@ const envSchema = z.object({
   SMTP_URL: z.string().optional(),
   MAIL_FROM: z.string().default('Repa <no-reply@localhost>'),
   PASSWORD_RESET_TTL_MINUTES: z.coerce.number().int().positive().default(60),
+  /** Time zone that decides which day it is, so weeks unlock at local midnight on Monday. */
+  APP_TIMEZONE: z.string().default('Europe/Bratislava'),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -1,16 +1,27 @@
 import express from 'express';
 import cors from 'cors';
-import { ApiPath, HealthState, nowIso, type ApiResponse, type HealthStatus } from '@repa/shared';
+import { ApiPath, HealthState, nowIso, todayIn, type ApiResponse, type HealthStatus } from '@repa/shared';
 import { createMailer, type Mailer } from './mail/mailer.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
+import { env } from './config/env.js';
+import { createAttendanceRouter } from './routes/attendance.routes.js';
 import { createAuthRouter } from './routes/auth.routes.js';
+import { createReviewRouter } from './routes/review.routes.js';
+import { seasonsRouter } from './routes/seasons.routes.js';
 import { usersRouter } from './routes/users.routes.js';
 
 export interface AppDependencies {
   mailer: Mailer;
+  /** Today's date (YYYY-MM-DD); decides which attendance weeks are unlocked. */
+  today: () => string;
 }
 
-export function createApp({ mailer }: AppDependencies = { mailer: createMailer() }) {
+const defaultDependencies = (): AppDependencies => ({
+  mailer: createMailer(),
+  today: () => todayIn(env.APP_TIMEZONE),
+});
+
+export function createApp({ mailer, today }: AppDependencies = defaultDependencies()) {
   const app = express();
 
   app.use(cors());
@@ -23,6 +34,9 @@ export function createApp({ mailer }: AppDependencies = { mailer: createMailer()
 
   app.use(createAuthRouter({ mailer }));
   app.use(usersRouter);
+  app.use(seasonsRouter);
+  app.use(createAttendanceRouter({ today }));
+  app.use(createReviewRouter({ today }));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

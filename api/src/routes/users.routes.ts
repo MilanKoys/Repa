@@ -16,6 +16,7 @@ import { hashPassword } from '../auth/password.js';
 import { HttpError } from '../errors/http-error.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
+import { AttendanceWeekModel } from '../models/attendance-week.model.js';
 import { PasswordResetTokenModel } from '../models/password-reset-token.model.js';
 import { UserModel, toUserDto, type UserDoc } from '../models/user.model.js';
 
@@ -82,7 +83,11 @@ usersRouter.delete(ApiPath.UserById, ...adminOnly, async (req, res) => {
   if (user.id === req.user!.id) {
     throw new HttpError(403, ApiErrorCode.CannotDeleteSelf, 'You cannot delete your own account');
   }
-  await Promise.all([user.deleteOne(), PasswordResetTokenModel.deleteMany({ userId: user._id })]);
+  await Promise.all([
+    user.deleteOne(),
+    PasswordResetTokenModel.deleteMany({ userId: user._id }),
+    AttendanceWeekModel.deleteMany({ userId: user._id }),
+  ]);
   res.status(204).end();
 });
 
