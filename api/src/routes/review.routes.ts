@@ -53,6 +53,7 @@ export function createReviewRouter({ today }: AttendanceRouterDeps): Router {
       const classFilter = Number(req.query[ApiQueryParam.Class]);
       const students = await UserModel.find({
         roles: UserRole.User,
+        disabled: { $ne: true },
         ...(Number.isInteger(classFilter) && classFilter > 0 ? { class: classFilter } : {}),
       }).sort({ class: 1, lastName: 1, firstName: 1 });
       const docs = await AttendanceWeekModel.find({ seasonId: season._id, weekNumber, userId: { $in: students.map((s) => s._id) } });

@@ -7,6 +7,8 @@ export enum ApiErrorCode {
   Conflict = 'CONFLICT',
   CannotDeleteSelf = 'CANNOT_DELETE_SELF',
   CannotRemoveOwnAdminRole = 'CANNOT_REMOVE_OWN_ADMIN_ROLE',
+  CannotDisableSelf = 'CANNOT_DISABLE_SELF',
+  AccountDisabled = 'ACCOUNT_DISABLED',
   InvalidResetToken = 'INVALID_RESET_TOKEN',
   NoActiveSeason = 'NO_ACTIVE_SEASON',
   WeekLocked = 'WEEK_LOCKED',

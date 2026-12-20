@@ -9,6 +9,8 @@ export interface User {
   /** The class (student group) the user belongs to. */
   class: number;
   roles: UserRole[];
+  /** A disabled account can't sign in and is left out of reviews. */
+  disabled: boolean;
   /** ISO-8601 timestamp. */
   createdAt: string;
 }

@@ -39,6 +39,10 @@ export function createAuthRouter({ mailer }: { mailer: Mailer }): Router {
     if (!user || !valid) {
       throw new HttpError(401, ApiErrorCode.InvalidCredentials, 'Invalid email or password');
     }
+    // Only said after a correct password, so it reveals nothing about which emails exist.
+    if (user.disabled) {
+      throw new HttpError(403, ApiErrorCode.AccountDisabled, 'This account is disabled. Ask your administrator to enable it.');
+    }
 
     const { token, expiresIn } = signAccessToken(user.id);
     const body: ApiResponse<LoginResponse> = {
@@ -61,7 +65,8 @@ export function createAuthRouter({ mailer }: { mailer: Mailer }): Router {
     const { email } = req.body as ForgotPasswordRequest;
     const user = await UserModel.findOne({ email });
 
-    if (user) {
+    // Disabled accounts get no reset link; the 202 below looks the same either way.
+    if (user && !user.disabled) {
       const token = await issueResetToken(user.id);
       try {
         await mailer.send(
@@ -86,7 +91,7 @@ export function createAuthRouter({ mailer }: { mailer: Mailer }): Router {
 
     const userId = await consumeResetToken(token);
     const user = userId ? await UserModel.findById(userId) : null;
-    if (!user) {
+    if (!user || user.disabled) {
       throw new HttpError(400, ApiErrorCode.InvalidResetToken, 'This reset link is invalid or has expired');
     }
 

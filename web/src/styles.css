@@ -358,6 +358,7 @@ select.field__input { cursor: pointer; }
   text-transform: capitalize;
 }
 .badge--accent { background: var(--color-shell); color: var(--color-shell-text); }
+.badge--danger { background: var(--color-danger-soft); color: var(--color-danger); }
 
 /* ---------- Auth pages (login, forgot / reset password) ---------- */
 .auth-page {

@@ -19,6 +19,8 @@ export interface UserFormModel {
   class: number | null;
   password: string;
   roles: UserRole[];
+  /** Only editable on existing users; new users start enabled. */
+  disabled: boolean;
 }
 
 export const emptyUserForm = (): UserFormModel => ({
@@ -28,6 +30,7 @@ export const emptyUserForm = (): UserFormModel => ({
   class: null,
   password: '',
   roles: [UserRole.User],
+  disabled: false,
 });
 
 const common = {
@@ -36,6 +39,7 @@ const common = {
   lastName: lastNameSchema,
   class: classSchema,
   roles: rolesSchema,
+  disabled: z.boolean(),
 };
 
 /** Creating: a password is required. Built from the same shared schemas the API validates with. */

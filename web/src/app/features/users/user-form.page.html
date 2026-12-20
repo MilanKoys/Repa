@@ -104,6 +104,15 @@
             <p class="field__hint">Admins manage users, seasons and reviews. Students only need User.</p>
           }
         </fieldset>
+        @if (isEdit() && !isSelf()) {
+          <label class="account-toggle" [class.account-toggle--off]="userForm.disabled().value()">
+            <input type="checkbox" [formField]="userForm.disabled" data-testid="disabled-toggle" aria-describedby="disabled-hint" />
+            <span class="account-toggle__text">
+              <span class="account-toggle__title">Disable this account</span>
+              <span class="account-toggle__hint" id="disabled-hint">They can't sign in and are left out of reviews. Their attendance is kept.</span>
+            </span>
+          </label>
+        }
         <details class="user-card__pw" [open]="!isEdit()">
           <summary class="user-card__pw-summary">{{ isEdit() ? 'Set a new password' : 'Password' }}</summary>
           @let password = userForm.password();

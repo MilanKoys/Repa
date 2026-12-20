@@ -61,6 +61,9 @@ usersRouter.patch(ApiPath.UserById, ...adminOnly, validateBody(updateUserSchema)
   if (user.id === req.user!.id && changes.roles && !changes.roles.includes(UserRole.Admin)) {
     throw new HttpError(403, ApiErrorCode.CannotRemoveOwnAdminRole, 'You cannot remove your own admin role');
   }
+  if (user.id === req.user!.id && changes.disabled) {
+    throw new HttpError(403, ApiErrorCode.CannotDisableSelf, 'You cannot disable your own account');
+  }
 
   user.set(changes);
   if (password) {

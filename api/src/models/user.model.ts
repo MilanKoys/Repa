@@ -12,6 +12,8 @@ const userSchema = new Schema(
     lastName: { type: String, required: true, trim: true },
     class: { type: Number, required: true, min: CLASS_MIN, max: CLASS_MAX },
     roles: { type: [{ type: String, enum: Object.values(UserRole) }], required: true, default: [UserRole.User] },
+    /** Disabled accounts can't sign in, and their sessions stop working. */
+    disabled: { type: Boolean, required: true, default: false },
   },
   { timestamps: { createdAt: true, updatedAt: false } },
 );
@@ -29,6 +31,7 @@ export function toUserDto(doc: UserDoc): User {
     lastName: doc.lastName,
     class: doc.class,
     roles: [...doc.roles] as UserRole[],
+    disabled: doc.disabled ?? false,
     createdAt: doc.createdAt.toISOString(),
   };
 }

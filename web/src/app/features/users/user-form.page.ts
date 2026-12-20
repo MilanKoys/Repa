@@ -73,6 +73,7 @@ export class UserFormPage implements OnInit {
           class: user.class ?? null,
           password: '',
           roles: [...user.roles],
+          disabled: user.disabled,
         });
         this.loading.set(false);
       },
@@ -113,7 +114,14 @@ export class UserFormPage implements OnInit {
         const saved = id
           ? await firstValueFrom(this.usersService.update(id, this.changes(value)))
           : await firstValueFrom(
-              this.usersService.create({ ...value, class: value.class!, password: value.password }),
+              this.usersService.create({
+                email: value.email,
+                firstName: value.firstName,
+                lastName: value.lastName,
+                class: value.class!,
+                password: value.password,
+                roles: value.roles,
+              }),
             );
         this.toast.success(
           id ? `Saved changes to ${saved.firstName} ${saved.lastName}.` : `${saved.firstName} ${saved.lastName} was added.`,
@@ -136,6 +144,7 @@ export class UserFormPage implements OnInit {
     if (value.lastName.trim() !== original?.lastName) changes.lastName = value.lastName;
     if (value.class !== original?.class) changes.class = value.class!;
     if (!sameRoles(value.roles, original?.roles ?? [])) changes.roles = value.roles;
+    if (value.disabled !== (original?.disabled ?? false)) changes.disabled = value.disabled;
     if (value.password) changes.password = value.password;
     // PATCH needs at least one field; re-sending the first name is a harmless no-op.
     return Object.keys(changes).length ? changes : { firstName: value.firstName };

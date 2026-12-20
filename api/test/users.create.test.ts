@@ -33,7 +33,7 @@ describe('POST /api/users', () => {
       assert.equal(user.class, TEST_CLASS);
       assert.ok(Date.parse(user.createdAt) >= before - 1000);
       assert.equal(res.headers.get('location'), `${ApiPath.Users}/${user.id}`);
-      assert.deepEqual(Object.keys(user).sort(), ['class', 'createdAt', 'email', 'firstName', 'id', 'lastName', 'roles']);
+      assert.deepEqual(Object.keys(user).sort(), ['class', 'createdAt', 'disabled', 'email', 'firstName', 'id', 'lastName', 'roles']);
     });
 
     it('persists the user in the database', async () => {

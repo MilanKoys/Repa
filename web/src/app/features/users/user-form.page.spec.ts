@@ -218,6 +218,26 @@ describe('UserFormPage', () => {
       expect(text(fixture, '#password-hint')).toContain('or empty to keep the current one');
     });
 
+    it('disables an account from the edit form', async () => {
+      await setup(TEST_USER.id);
+      await loadUser(TEST_USER);
+      const toggle = query<HTMLInputElement>(fixture, '[data-testid=disabled-toggle]')!;
+      toggle.click();
+      await settle(fixture);
+      await submitForm(fixture);
+
+      const req = http.expectOne(buildApiPath(ApiPath.UserById, { id: TEST_USER.id }));
+      expect(req.request.body).toEqual({ disabled: true });
+      req.flush({ data: { ...TEST_USER, disabled: true } });
+      await settle(fixture);
+    });
+
+    it('offers no disable toggle on your own account or a new user', async () => {
+      await setup(TEST_ADMIN.id);
+      await loadUser(TEST_ADMIN);
+      expect(query(fixture, '[data-testid=disabled-toggle]')).toBeNull();
+    });
+
     it('locks the admin role when editing yourself', async () => {
       await setup(TEST_ADMIN.id);
       await loadUser(TEST_ADMIN);

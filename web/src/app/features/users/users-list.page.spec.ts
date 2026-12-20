@@ -7,7 +7,7 @@ import { TEST_ADMIN, TEST_USER, storeSession } from '../../../testing/auth-fixtu
 import { click, query, queryAll, settle, text } from '../../../testing/dom';
 import { authInterceptor } from '../../core/auth/auth.interceptor';
 import { ToastService } from '../../core/ui/toast.service';
-import { UsersListPage } from './users-list.page';
+import { AccountFilter, UsersListPage } from './users-list.page';
 
 const OTHER: User = {
   ...TEST_USER,
@@ -44,7 +44,13 @@ describe('UsersListPage', () => {
   }
 
   const rows = () => queryAll(fixture, '[data-testid=user-row]');
-  const rowNames = () => rows().map((row) => row.querySelector('.table__name')!.textContent!.replace('You', '').trim());
+  /** A card's name without its badges ("You", "Disabled"). */
+  const rowNames = () =>
+    rows().map((row) => {
+      const name = row.querySelector('.lv2__name')!.cloneNode(true) as HTMLElement;
+      name.querySelectorAll('.badge').forEach((badge) => badge.remove());
+      return name.textContent!.trim();
+    });
 
   async function search(value: string): Promise<void> {
     const input = query<HTMLInputElement>(fixture, 'input[type=search]')!;
@@ -62,16 +68,16 @@ describe('UsersListPage', () => {
 
     await loadWith(USERS);
     expect(rowNames()).toEqual(['Grace Hopper', 'Alan Turing', 'Ada Lovelace']);
-    expect(text(fixture, '.toolbar__count')).toBe('3 of 3 users');
+    expect(text(fixture, '.f1__count')).toBe('3 of 3 users');
   });
 
   it('shows email, class and roles for each user', async () => {
     await setup();
     await loadWith([OTHER]);
-    const cells = [...rows()[0]!.querySelectorAll('td')].map((td) => td.textContent!.trim());
-    expect(cells[1]).toBe('alan@test.local');
-    expect(cells[2]).toBe('2');
-    expect(cells[3]).toBe(UserRole.User);
+    const card = rows()[0]!;
+    expect(card.querySelector('.lv2__email')!.textContent!.trim()).toBe('alan@test.local');
+    expect(card.querySelector('.lv2__meta strong')!.textContent!.trim()).toBe('2');
+    expect(card.querySelector('.lv2__roles .badge')!.textContent!.trim()).toBe(UserRole.User);
   });
 
   it('marks the signed-in admin and offers no delete for them', async () => {
@@ -97,7 +103,7 @@ describe('UsersListPage', () => {
     expect(rowNames()).toEqual(['Alan Turing']);
     await search('ADA@');
     expect(rowNames()).toEqual(['Ada Lovelace']);
-    expect(text(fixture, '.toolbar__count')).toBe('1 of 3 users');
+    expect(text(fixture, '.f1__count')).toBe('1 of 3 users');
   });
 
   it('filters by class', async () => {
@@ -110,6 +116,30 @@ describe('UsersListPage', () => {
     select.dispatchEvent(new Event('change'));
     await fixture.whenStable();
     expect(rowNames()).toEqual(['Alan Turing']);
+  });
+
+  it('marks disabled accounts and can show only them', async () => {
+    await setup();
+    await loadWith([TEST_ADMIN, { ...OTHER, disabled: true }, TEST_USER]);
+    expect(rows()[1]!.querySelector('[data-testid=disabled-badge]')).not.toBeNull();
+    expect(rows()[1]!.classList).toContain('lv2__card--disabled');
+
+    const select = query<HTMLSelectElement>(fixture, '[data-testid=account-filter]')!;
+    select.value = AccountFilter.Disabled;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(rowNames()).toEqual(['Alan Turing']);
+
+    select.value = AccountFilter.Active;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(rowNames()).toEqual(['Grace Hopper', 'Ada Lovelace']);
+  });
+
+  it('hides the accounts filter when no account is disabled', async () => {
+    await setup();
+    await loadWith(USERS);
+    expect(query(fixture, '[data-testid=account-filter]')).toBeNull();
   });
 
   it('explains when nothing matches', async () => {

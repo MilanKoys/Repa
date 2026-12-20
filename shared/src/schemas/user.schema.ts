@@ -43,6 +43,7 @@ export const updateUserSchema = z
     lastName: lastNameSchema,
     class: classSchema,
     roles: rolesSchema,
+    disabled: z.boolean(),
   })
   .partial()
   .refine((value) => Object.keys(value).length > 0, 'Provide at least one field to update');

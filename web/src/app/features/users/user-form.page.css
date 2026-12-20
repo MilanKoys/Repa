@@ -20,6 +20,15 @@
 .role-chip:has(input:disabled) { cursor: default; opacity: 0.75; }
 .role-chip:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--color-focus-ring); }
 
+/* Disabling an account: a plain checkbox row that turns to a warning when set. */
+.account-toggle { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer; }
+.account-toggle input { width: 1.125rem; height: 1.125rem; margin: 0.125rem 0 0; accent-color: var(--color-danger); }
+.account-toggle:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--color-focus-ring); }
+.account-toggle--off { border-color: var(--color-danger); background: var(--color-danger-soft); }
+.account-toggle__text { display: grid; gap: 2px; }
+.account-toggle__title { font-weight: 700; }
+.account-toggle__hint { color: var(--color-text-muted); font-size: 0.875rem; }
+
 /* Changing a password is rare when editing, so it sits behind a disclosure. */
 .user-card__pw { border: 1px solid var(--color-border); border-radius: var(--radius-md); }
 .user-card__pw-summary { display: flex; align-items: center; min-height: 2.75rem; padding: 0 var(--space-4); font-weight: 700; cursor: pointer; }

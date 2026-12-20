@@ -200,3 +200,7 @@
     margin: var(--space-4) 0 0;
   }
 }
+
+/* A disabled account stays listed, but quieter, with its badge saying why. */
+.lv2__card--disabled .lv2__initials { background: var(--color-surface-muted); color: var(--color-text-muted); }
+.lv2__card--disabled .lv2__name, .lv2__card--disabled .lv2__meta { color: var(--color-text-muted); }

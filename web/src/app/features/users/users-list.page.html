@@ -24,6 +24,16 @@
         }
         </select>
     </label>
+    @if (disabledCount()) {
+      <label class="f1__filter">
+        <span class="f1__label">Accounts</span>
+        <select class="field__input" (change)="onAccountFilter($event)" data-testid="account-filter">
+          <option [value]="AccountFilter.All" [selected]="accountFilter() === AccountFilter.All">All accounts</option>
+          <option [value]="AccountFilter.Active" [selected]="accountFilter() === AccountFilter.Active">Active</option>
+          <option [value]="AccountFilter.Disabled" [selected]="accountFilter() === AccountFilter.Disabled">Disabled ({{ disabledCount() }})</option>
+        </select>
+      </label>
+    }
     <p class="f1__count" aria-live="polite">{{ filteredUsers().length }} of {{ users().length }} {{ users().length === 1 ? 'user' : 'users' }}</p>
   </div>
   @if (loading()) {
@@ -49,13 +59,16 @@
   } @else {
     <ul class="lv2__list">
       @for (user of filteredUsers(); track user.id) {
-        <li class="lv2__card" data-testid="user-row">
+        <li class="lv2__card" [class.lv2__card--disabled]="user.disabled" data-testid="user-row">
           <span class="lv2__initials" aria-hidden="true">{{ user.firstName.slice(0, 1) }}{{ user.lastName.slice(0, 1) }}</span>
           <div>
             <div class="lv2__name">
               {{ user.firstName }} {{ user.lastName }}
               @if (isSelf(user)) {
                 <span class="badge">You</span>
+              }
+              @if (user.disabled) {
+                <span class="badge badge--danger" data-testid="disabled-badge">Disabled</span>
               }
             </div>
             <div class="lv2__email">{{ user.email }}</div>

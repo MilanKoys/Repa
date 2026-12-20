@@ -38,6 +38,7 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
 
   const user = await UserModel.findById(userId);
   if (!user) return next(new HttpError(401, ApiErrorCode.Unauthorized, 'User no longer exists'));
+  if (user.disabled) return next(new HttpError(401, ApiErrorCode.Unauthorized, 'This account is disabled'));
   if (issuedBeforePasswordChange(issuedAt, user.passwordChangedAt)) {
     return next(new HttpError(401, ApiErrorCode.Unauthorized, 'Session ended because the password changed'));
   }
