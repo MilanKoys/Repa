@@ -52,22 +52,39 @@
 .quiet-select__input:hover { background-color: var(--color-surface-muted); color: var(--color-text); }
 .quiet-select__input:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-focus-ring); }
 
-/* The admin's to-do list: submitted weeks on the blackboard, each one tap from its review. */
+/* "Only my class": the admin's own class first, all classes one switch away. */
+.scope { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
+
+/* The admin's to-do list: a short look at the submitted weeks on the blackboard, and one way in. */
 .queue {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
   margin: 0 0 var(--space-6);
   padding: var(--space-5);
   border-radius: var(--radius-lg);
   background: var(--color-shell);
   color: var(--color-shell-text);
 }
-.queue__title { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.015em; }
-.queue__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.queue__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.queue__title { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.015em; text-wrap: balance; }
+.queue__start {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 2.75rem;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 800;
+  text-decoration: none;
+}
+.queue__start:hover { background: var(--color-accent-hover); }
+.queue__start:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+.queue__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .queue__item {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0 var(--space-3);
+  gap: 2px;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--color-shell-raised);
@@ -76,9 +93,79 @@
 }
 .queue__item:hover { outline: 2px solid var(--color-accent); }
 .queue__item:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
-.queue__name { font-weight: 700; }
-.queue__meta { grid-column: 1; color: var(--color-shell-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
-.queue__cta { grid-row: 1 / span 2; grid-column: 2; align-self: center; display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-accent); font-size: 0.875rem; font-weight: 800; }
+.queue__name { overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.queue__meta { color: var(--color-shell-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.queue__more {
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-shell-text);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.queue__more:hover { color: var(--color-accent); }
+.queue__more:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; border-radius: var(--radius-sm); }
 .queue--clear { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-5); font-weight: 600; }
 
-.review-all { margin: 0; padding: var(--space-4) var(--space-4) 0; font-size: 0.9375rem; font-weight: 700; }
+/* "Everyone this week": title and search on one line, status chips under them. */
+.everyone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) 0;
+}
+.everyone__title { margin: 0; font-size: 0.9375rem; font-weight: 700; }
+.everyone__count { margin-left: var(--space-1); color: var(--color-text-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.everyone__search { flex: 0 1 18rem; }
+.chip:disabled { opacity: 0.45; cursor: default; }
+
+/* A class heading opens each class's rows when several classes are listed. */
+.review-table .class-row th {
+  padding: var(--space-5) var(--space-4) var(--space-2);
+  border-bottom: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.review-table tbody:first-of-type .class-row th { padding-top: var(--space-3); }
+.review-table .class-row:hover { background: none; }
+.class-row__count { margin-left: var(--space-2); color: var(--color-text-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.review-table tbody tr:last-child td { border-bottom: 1px solid var(--color-border); }
+.review-table tbody:last-of-type tr:last-child td { border-bottom: 0; }
+.review-pager { padding: 0 var(--space-4) var(--space-4); border-top: 1px solid var(--color-border); }
+
+@media (max-width: 48rem) {
+  .everyone__search { flex-basis: 100%; }
+  .review-table .class-row { display: block; padding: 0; border-bottom: 0; }
+  .review-table .class-row th { display: block; padding: var(--space-4) var(--space-4) var(--space-2); }
+  .queue__start { justify-content: center; }
+}
+
+.queue__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+
+/* Denser rows with fixed columns, so a long class scans as one list. */
+.review-table { table-layout: fixed; }
+.review-table__status { width: 9rem; }
+.review-table__time { width: 7.5rem; }
+.review-table__submitted { width: 9.5rem; }
+.review-table__chevron { width: 2.5rem; }
+@media (min-width: 48.0625rem) { .review-table td { padding-block: var(--space-2); } }
+.review-table .table__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 48rem) {
+  /* On a phone two waiting weeks are enough; "Show all" lists the rest. */
+  .queue__item-wrap:nth-child(n + 3) { display: none; }
+  .queue__actions { flex: 1 1 100%; flex-direction: row-reverse; justify-content: space-between; }
+  .queue__actions .queue__start { flex: 1 1 auto; }
+  .review-table .table__name { white-space: normal; }
+}

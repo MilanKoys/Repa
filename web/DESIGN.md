@@ -235,16 +235,16 @@ Gently rounded: 0.375rem for small marks (logo, subject tag, inline actions), 0.
 Solid and quiet. Height 2.5rem, padding 0 1rem, 700 weight at 0.9375rem. **Primary** is timetable yellow with a #c99a2a edge; **secondary** is paper with a strong rule border; **danger** is solid red with white text; **ghost** is transparent, muted, 2rem high. `--small` (2rem), `--icon` (square), `--block` (full width, 2.75rem). Hover darkens or tints; active nudges down 1px; disabled is 65% opacity; busy shows a progress cursor.
 
 ### Inputs
-2.75rem high, paper background, strong-rule border, 0.5rem radius. Hover darkens the border; focus turns it chalk green with the soft ring; `aria-invalid` turns it red. Labels sit above (600, 0.875rem), hints and errors below (0.8125rem). Textareas grow with content.
+2.75rem high, paper background, strong-rule border, 0.5rem radius. Hover darkens the border; focus turns it chalk green with the soft ring; `aria-invalid` turns it red. Labels sit above (600, 0.875rem), hints and errors below (0.8125rem). Textareas grow with content. **Search fields** (`.search-field`) are 2.5rem inputs with a leading magnifier. **Switches** (`.switch`, `role="switch"`) are 2.25rem pills for on/off view settings such as "Only my class" or "Show disabled"; on is link green.
 
 ### Chips and badges
-Filter chips are pills with a count; pressed (`aria-pressed`) turns them blackboard green. Badges are small muted pills. **Status tags** (`app-week-status-badge`) are pills with a leading dot in a fixed state tone: not started (outlined), draft (muted), submitted (info), approved (success), returned (warning).
+Filter chips are pills with a count; pressed (`aria-pressed`) turns them blackboard green; a chip with a count of 0 is disabled. Badges are small muted pills. **Status tags** (`app-week-status-badge`) are pills with a leading dot in a fixed state tone: not started (outlined), draft (muted), submitted (info), approved (success), returned (warning).
 
 ### Navigation
 Blackboard rail: brand row with the yellow R, nav links 2.5rem high in chalk-muted text; hover and active use Blackboard Raised, and the active icon turns yellow.
 
 ### Tables and panels
-Paper panels with hairline borders and shadow-sm. Tables: uppercase muted column heads, 0.75rem by 1rem cells, hover rows in paper muted, whole-row links with a chevron. Under 48rem `.table--stack` turns rows into labelled cards.
+Paper panels with hairline borders and shadow-sm. Tables: uppercase muted column heads, 0.75rem by 1rem cells, hover rows in paper muted, whole-row links with a chevron. Under 48rem `.table--stack` turns rows into labelled cards. Long lists page at 25 rows with `app-pagination` ("Showing 26–50 of 108", pages collapsing around the current one). When a list mixes classes, each class opens with a heading row ("Class 2 · 27 students") instead of a class column.
 
 ### Alerts, toasts, states
 Alerts are washed boxes in a state colour (danger default; success, warning, info variants). Toasts are paper cards with shadow-lg sliding up 0.5rem in 200ms. Loading uses skeleton lines at the content's own geometry; empty and error states are centred, muted, with one icon.
