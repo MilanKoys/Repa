@@ -1,16 +1,20 @@
-<main class="login">
-  <section class="card" aria-labelledby="login-title">
-    <header class="card__header">
-      <span class="brand" aria-hidden="true">R</span>
-      <h1 id="login-title" class="card__title">Sign in to Repa</h1>
-      <p class="card__subtitle">Use the account your administrator created for you.</p>
+<main class="auth-page">
+  <section class="auth-card" aria-labelledby="login-title">
+    <header class="auth-card__header">
+      <span class="auth-card__brand" aria-hidden="true">R</span>
+      <h1 id="login-title" class="auth-card__title">Sign in to Repa</h1>
+      <p class="auth-card__subtitle">Use the account your administrator created for you.</p>
     </header>
 
     @if (serverError(); as message) {
-      <div class="alert" role="alert" data-testid="server-error">{{ message }}</div>
+      <div class="alert auth-card__alert" role="alert" data-testid="server-error">{{ message }}</div>
+    } @else if (passwordWasReset) {
+      <div class="alert alert--success auth-card__alert" role="status" data-testid="reset-success">
+        Your password has been changed. Sign in with your new password.
+      </div>
     }
 
-    <form class="form" (submit)="onSubmit($event)" novalidate>
+    <form class="auth-card__form" (submit)="onSubmit($event)" novalidate>
       @let email = loginForm.email();
       @let emailInvalid = email.touched() && email.invalid();
       <div class="field">
@@ -35,7 +39,10 @@
       @let password = loginForm.password();
       @let passwordInvalid = password.touched() && password.invalid();
       <div class="field">
-        <label class="field__label" for="password">Password</label>
+        <div class="field__label-row">
+          <label class="field__label" for="password">Password</label>
+          <a [routerLink]="forgotPasswordUrl" data-testid="forgot-password-link">Forgot password?</a>
+        </div>
         <div class="field__control">
           <input
             id="password"
@@ -61,7 +68,7 @@
         }
       </div>
 
-      <button type="submit" class="button" [disabled]="loginForm().submitting()" [attr.aria-busy]="loginForm().submitting()">
+      <button type="submit" class="button button--block" [disabled]="loginForm().submitting()" [attr.aria-busy]="loginForm().submitting()">
         @if (loginForm().submitting()) {
           <span class="spinner" aria-hidden="true"></span>
           Signing in…

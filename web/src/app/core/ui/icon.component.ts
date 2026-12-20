@@ -1,0 +1,46 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+
+export enum Icon {
+  Home = 'home',
+  Users = 'users',
+  Menu = 'menu',
+  Close = 'close',
+  Plus = 'plus',
+  Edit = 'edit',
+  Trash = 'trash',
+  Search = 'search',
+  Logout = 'logout',
+  ArrowLeft = 'arrow-left',
+}
+
+/** SVG path data (24x24, stroke-based, Lucide-style). */
+const PATHS: Record<Icon, string[]> = {
+  [Icon.Home]: ['M3 10.5 12 3l9 7.5', 'M5 9.5V21h14V9.5', 'M10 21v-6h4v6'],
+  [Icon.Users]: ['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8', 'M22 21v-2a4 4 0 0 0-3-3.87', 'M16 3.13a4 4 0 0 1 0 7.75'],
+  [Icon.Menu]: ['M4 6h16', 'M4 12h16', 'M4 18h16'],
+  [Icon.Close]: ['M18 6 6 18', 'M6 6l12 12'],
+  [Icon.Plus]: ['M12 5v14', 'M5 12h14'],
+  [Icon.Edit]: ['M12 20h9', 'M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z'],
+  [Icon.Trash]: ['M3 6h18', 'M8 6V4h8v2', 'M19 6l-1 14H6L5 6', 'M10 11v6', 'M14 11v6'],
+  [Icon.Search]: ['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16', 'm21 21-4.3-4.3'],
+  [Icon.Logout]: ['M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4', 'm16 17 5-5-5-5', 'M21 12H9'],
+  [Icon.ArrowLeft]: ['m12 19-7-7 7-7', 'M19 12H5'],
+};
+
+@Component({
+  selector: 'app-icon',
+  template: `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      @for (d of paths(); track $index) {
+        <path [attr.d]="d" />
+      }
+    </svg>
+  `,
+  styles: `:host { display: inline-flex; width: 1.125rem; height: 1.125rem; flex: none; } svg { width: 100%; height: 100%; }`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[attr.data-icon]': 'name()' },
+})
+export class IconComponent {
+  readonly name = input.required<Icon>();
+  protected paths = () => PATHS[this.name()];
+}

@@ -6,6 +6,7 @@ export const TEST_USER: User = {
   email: 'ada@test.local',
   firstName: 'Ada',
   lastName: 'Lovelace',
+  class: 3,
   roles: [UserRole.User],
   createdAt: '2026-01-01T00:00:00.000Z',
 };
@@ -29,3 +30,13 @@ export function storeSession(overrides: Partial<AuthSession> = {}): void {
   };
   localStorage.setItem(AuthStorageKey.Session, JSON.stringify(session));
 }
+
+export const TEST_ADMIN: User = {
+  ...TEST_USER,
+  id: '65f000000000000000000002',
+  email: 'grace@test.local',
+  firstName: 'Grace',
+  lastName: 'Hopper',
+  class: 1,
+  roles: [UserRole.Admin],
+};

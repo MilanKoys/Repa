@@ -5,7 +5,9 @@ import { Observable, map, tap } from 'rxjs';
 import {
   ApiPath,
   type ApiResponse,
+  type ForgotPasswordRequest,
   type LoginRequest,
+  type ResetPasswordRequest,
   type LoginResponse,
   type User,
 } from '@repa/shared';
@@ -69,6 +71,16 @@ export class AuthService {
       map(({ data }) => data),
       tap((user) => this.session.update((s) => (s ? { ...s, user } : s))),
     );
+  }
+
+  /** Asks the API to email a reset link. Succeeds whether or not the account exists. */
+  requestPasswordReset(request: ForgotPasswordRequest): Observable<void> {
+    return this.http.post<void>(ApiPath.AuthForgotPassword, request);
+  }
+
+  /** Sets a new password using the token from the reset email. */
+  resetPassword(request: ResetPasswordRequest): Observable<void> {
+    return this.http.post<void>(ApiPath.AuthResetPassword, request);
   }
 
   logout(): void {

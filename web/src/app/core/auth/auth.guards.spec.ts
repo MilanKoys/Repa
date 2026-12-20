@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter, type ActivatedRouteSnapshot, type RouterStateSnapshot, type UrlTree } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
-import { storeSession } from '../../../testing/auth-fixtures';
+import { UserRole } from '@repa/shared';
+import { TEST_ADMIN, storeSession } from '../../../testing/auth-fixtures';
 import { AppRoute, routeUrl } from '../app-route';
-import { authGuard, guestGuard, safeReturnUrl } from './auth.guards';
+import { authGuard, guestGuard, roleGuard, safeReturnUrl } from './auth.guards';
 
 const PROTECTED_URL = '/reports?week=3';
 
@@ -40,6 +41,17 @@ describe('auth guards', () => {
 
   it('guestGuard lets signed-out users through', () => {
     expect(run(guestGuard)).toBe(true);
+  });
+
+  it('roleGuard lets users with the role through', () => {
+    storeSession({ user: TEST_ADMIN });
+    expect(run(roleGuard(UserRole.Admin))).toBe(true);
+  });
+
+  it('roleGuard sends users without the role home', () => {
+    storeSession();
+    const result = run(roleGuard(UserRole.Admin)) as UrlTree;
+    expect(TestBed.inject(Router).serializeUrl(result)).toBe(routeUrl(AppRoute.Home));
   });
 });
 

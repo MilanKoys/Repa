@@ -1,0 +1,143 @@
+<div class="page page--narrow">
+  <a class="back-link" [routerLink]="listUrl">
+    <app-icon [name]="Icon.ArrowLeft" />
+    Back to users
+  </a>
+
+  <header class="page__header">
+    <div>
+      <h1 class="page__title">{{ isEdit() ? 'Edit user' : 'Add user' }}</h1>
+      @if (original(); as user) {
+        <p class="page__subtitle">{{ user.firstName }} {{ user.lastName }} · {{ user.email }}</p>
+      } @else if (!isEdit()) {
+        <p class="page__subtitle">They can sign in with this email and password right away.</p>
+      }
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="panel state" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      Loading user…
+    </div>
+  } @else if (loadError(); as message) {
+    <div class="panel state">
+      <p class="alert" role="alert">{{ message }}</p>
+      <a class="button button--secondary" [routerLink]="listUrl">Back to users</a>
+    </div>
+  } @else {
+    <form class="panel form" (submit)="onSubmit($event)" novalidate>
+      @if (serverError(); as message) {
+        <div class="alert" role="alert" data-testid="server-error">{{ message }}</div>
+      }
+
+      <div class="form__row">
+        @let firstName = userForm.firstName();
+        @let firstNameInvalid = firstName.touched() && firstName.invalid();
+        <div class="field">
+          <label class="field__label" for="firstName">First name</label>
+          <input id="firstName" class="field__input" autocomplete="off" [formField]="userForm.firstName"
+            [attr.aria-invalid]="firstNameInvalid" [attr.aria-describedby]="firstNameInvalid ? 'firstName-error' : null" />
+          @if (firstNameInvalid) {
+            <p id="firstName-error" class="field__error">{{ firstName.errors()[0]?.message }}</p>
+          }
+        </div>
+
+        @let lastName = userForm.lastName();
+        @let lastNameInvalid = lastName.touched() && lastName.invalid();
+        <div class="field">
+          <label class="field__label" for="lastName">Last name</label>
+          <input id="lastName" class="field__input" autocomplete="off" [formField]="userForm.lastName"
+            [attr.aria-invalid]="lastNameInvalid" [attr.aria-describedby]="lastNameInvalid ? 'lastName-error' : null" />
+          @if (lastNameInvalid) {
+            <p id="lastName-error" class="field__error">{{ lastName.errors()[0]?.message }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="form__row">
+        @let email = userForm.email();
+        @let emailInvalid = email.touched() && email.invalid();
+        <div class="field">
+          <label class="field__label" for="email">Email</label>
+          <input id="email" class="field__input" type="email" autocomplete="off" spellcheck="false" [formField]="userForm.email"
+            [attr.aria-invalid]="emailInvalid" [attr.aria-describedby]="emailInvalid ? 'email-error' : null" />
+          @if (emailInvalid) {
+            <p id="email-error" class="field__error">{{ email.errors()[0]?.message }}</p>
+          }
+        </div>
+
+        @let classField = userForm.class();
+        @let classInvalid = classField.touched() && classField.invalid();
+        <div class="field field--class">
+          <label class="field__label" for="class">Class</label>
+          <input id="class" class="field__input" type="number" inputmode="numeric" step="1"
+            [formField]="userForm.class"
+            [attr.aria-invalid]="classInvalid" [attr.aria-describedby]="classInvalid ? 'class-error' : null" />
+          @if (classInvalid) {
+            <p id="class-error" class="field__error">{{ classField.errors()[0]?.message }}</p>
+          }
+        </div>
+      </div>
+
+      @let password = userForm.password();
+      @let passwordInvalid = password.touched() && password.invalid();
+      <div class="field">
+        <label class="field__label" for="password">{{ isEdit() ? 'New password' : 'Password' }}</label>
+        <div class="field__control">
+          <input id="password" class="field__input field__input--with-action" autocomplete="new-password"
+            [type]="passwordVisible() ? 'text' : 'password'" [formField]="userForm.password"
+            [attr.aria-invalid]="passwordInvalid" aria-describedby="password-hint" />
+          <button type="button" class="field__action" (click)="togglePasswordVisibility()" [attr.aria-pressed]="passwordVisible()" aria-controls="password">
+            {{ passwordVisible() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        @if (passwordInvalid) {
+          <p id="password-hint" class="field__error">{{ password.errors()[0]?.message }}</p>
+        } @else {
+          <p id="password-hint" class="field__hint">
+            @if (isEdit()) {
+              Leave empty to keep the current password. Setting one signs the user out everywhere.
+            } @else {
+              At least 8 characters. Share it with the user securely; they can change it via "Forgot password".
+            }
+          </p>
+        }
+      </div>
+
+      @let roles = userForm.roles();
+      @let rolesInvalid = roles.touched() && roles.invalid();
+      <fieldset class="field roles" [attr.aria-describedby]="rolesInvalid ? 'roles-error' : null">
+        <legend class="field__label">Roles</legend>
+        <div class="roles__options">
+          @for (role of allRoles; track role) {
+            <label class="checkbox">
+              <input type="checkbox" [checked]="hasRole(role)" [disabled]="isRoleLocked(role)"
+                (change)="toggleRole(role, $any($event.target).checked)" [attr.data-role]="role" />
+              <span class="roles__name">{{ role }}</span>
+            </label>
+          }
+        </div>
+        @if (rolesInvalid) {
+          <p id="roles-error" class="field__error">{{ roles.errors()[0]?.message }}</p>
+        } @else if (isSelf()) {
+          <p class="field__hint">You can't remove your own admin role.</p>
+        } @else {
+          <p class="field__hint">Admins can manage users. Everyone else should be a user.</p>
+        }
+      </fieldset>
+
+      <div class="form__actions">
+        <a class="button button--secondary" [routerLink]="listUrl">Cancel</a>
+        <button type="submit" class="button" [disabled]="userForm().submitting()" [attr.aria-busy]="userForm().submitting()">
+          @if (userForm().submitting()) {
+            <span class="spinner" aria-hidden="true"></span>
+            Saving…
+          } @else {
+            {{ isEdit() ? 'Save changes' : 'Add user' }}
+          }
+        </button>
+      </div>
+    </form>
+  }
+</div>

@@ -1,0 +1,124 @@
+<div class="page">
+  <header class="page__header">
+    <div>
+      <h1 class="page__title">Users</h1>
+      <p class="page__subtitle">Manage who can sign in and what they can do.</p>
+    </div>
+    <a class="button" [routerLink]="newUserUrl">
+      <app-icon [name]="Icon.Plus" />
+      Add user
+    </a>
+  </header>
+
+  <section class="panel">
+    <div class="toolbar">
+      <label class="search">
+        <span class="visually-hidden">Search users</span>
+        <app-icon [name]="Icon.Search" />
+        <input
+          type="search"
+          class="field__input search__input"
+          placeholder="Search by name or email"
+          [value]="search()"
+          (input)="onSearch($event)"
+        />
+      </label>
+      <label class="class-filter">
+        <span class="visually-hidden">Filter by class</span>
+        <select class="field__input" (change)="onClassFilter($event)" data-testid="class-filter">
+          <option [value]="ALL_CLASSES" [selected]="classFilter() === ALL_CLASSES">All classes</option>
+          @for (classNumber of classes(); track classNumber) {
+            <option [value]="classNumber" [selected]="classFilter() === classNumber">Class {{ classNumber }}</option>
+          }
+        </select>
+      </label>
+      @if (!loading() && !loadError()) {
+        <p class="toolbar__count" aria-live="polite">
+          {{ filteredUsers().length }} of {{ users().length }} {{ users().length === 1 ? 'user' : 'users' }}
+        </p>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="state" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        Loading users…
+      </div>
+    } @else if (loadError(); as message) {
+      <div class="state">
+        <p class="alert" role="alert">{{ message }}</p>
+        <button type="button" class="button button--secondary" (click)="load()">Try again</button>
+      </div>
+    } @else if (filteredUsers().length === 0) {
+      <div class="state" data-testid="empty">
+        @if (users().length === 0) {
+          No users yet.
+        } @else {
+          No users match your filters.
+        }
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Email</th>
+              <th scope="col" class="table__num">Class</th>
+              <th scope="col">Roles</th>
+              <th scope="col">Created</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of filteredUsers(); track user.id) {
+              <tr data-testid="user-row">
+                <td class="table__name">
+                  {{ user.firstName }} {{ user.lastName }}
+                  @if (isSelf(user)) {
+                    <span class="badge">You</span>
+                  }
+                </td>
+                <td class="table__muted">{{ user.email }}</td>
+                <td class="table__num">{{ user.class }}</td>
+                <td>
+                  <span class="roles">
+                    @for (role of user.roles; track role) {
+                      <span class="badge" [class.badge--accent]="role === AdminRole">{{ role }}</span>
+                    }
+                  </span>
+                </td>
+                <td class="table__muted">{{ user.createdAt | date: 'mediumDate' }}</td>
+                <td class="table__actions">
+                  <a class="button button--ghost" [routerLink]="editUrl(user)">
+                    <app-icon [name]="Icon.Edit" />
+                    Edit
+                    <span class="visually-hidden">{{ user.firstName }} {{ user.lastName }}</span>
+                  </a>
+                  @if (!isSelf(user)) {
+                    <button type="button" class="button button--ghost button--danger-text" (click)="pendingDelete.set(user)">
+                      <app-icon [name]="Icon.Trash" />
+                      Delete
+                      <span class="visually-hidden">{{ user.firstName }} {{ user.lastName }}</span>
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+@if (pendingDelete(); as user) {
+  <app-confirm-dialog
+    title="Delete user?"
+    [message]="user.firstName + ' ' + user.lastName + ' (' + user.email + ') will be removed and can no longer sign in. This cannot be undone.'"
+    confirmLabel="Delete user"
+    [busy]="deleting()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="closeDeleteDialog()"
+  />
+}

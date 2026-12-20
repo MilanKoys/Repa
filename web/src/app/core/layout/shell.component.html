@@ -1,0 +1,72 @@
+<a class="skip-link" href="#main">Skip to content</a>
+
+<aside id="sidebar" class="sidebar" [class.sidebar--open]="menuOpen()" aria-label="Main">
+  <div class="sidebar__brand">
+    <span class="sidebar__logo" aria-hidden="true">R</span>
+    <span>Repa</span>
+  </div>
+  <nav class="sidebar__nav">
+    <ul>
+      @for (item of navItems(); track item.route) {
+        <li>
+          <a
+            class="nav-link"
+            [routerLink]="routeUrl(item.route)"
+            routerLinkActive="nav-link--active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: item.route === homeRoute }"
+          >
+            <app-icon [name]="item.icon" />
+            <span>{{ item.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+</aside>
+
+@if (menuOpen()) {
+  <div class="scrim" (click)="menuOpen.set(false)" aria-hidden="true"></div>
+}
+
+<div class="main-column">
+  <header class="topbar">
+    <button
+      type="button"
+      class="button button--ghost button--icon topbar__menu"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="sidebar"
+    >
+      <app-icon [name]="menuOpen() ? Icon.Close : Icon.Menu" />
+      <span class="visually-hidden">{{ menuOpen() ? 'Close menu' : 'Open menu' }}</span>
+    </button>
+
+    @if (auth.user(); as user) {
+      <div class="topbar__user">
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <span class="topbar__name">{{ user.firstName }} {{ user.lastName }}</span>
+        <button type="button" class="button button--ghost" (click)="auth.logout()">
+          <app-icon [name]="Icon.Logout" />
+          <span>Sign out</span>
+        </button>
+      </div>
+    }
+  </header>
+
+  <main id="main" class="content" tabindex="-1">
+    <router-outlet />
+  </main>
+</div>
+
+<div class="toasts" aria-live="polite" role="status">
+  @for (toast of toasts.toasts(); track toast.id) {
+    <div class="toast" [class]="'toast toast--' + toast.kind">
+      <span>{{ toast.message }}</span>
+      <button type="button" class="toast__close" (click)="toasts.dismiss(toast.id)">
+        <app-icon [name]="Icon.Close" />
+        <span class="visually-hidden">Dismiss</span>
+      </button>
+    </div>
+  }
+</div>

@@ -5,6 +5,11 @@ const MESSAGES: Partial<Record<ApiErrorCode, string>> = {
   [ApiErrorCode.InvalidCredentials]: 'Incorrect email or password.',
   [ApiErrorCode.Unauthorized]: 'Your session has expired. Please sign in again.',
   [ApiErrorCode.Forbidden]: 'You do not have permission to do that.',
+  [ApiErrorCode.NotFound]: 'It looks like this no longer exists.',
+  [ApiErrorCode.Conflict]: 'A user with this email already exists.',
+  [ApiErrorCode.CannotDeleteSelf]: 'You cannot delete your own account.',
+  [ApiErrorCode.CannotRemoveOwnAdminRole]: 'You cannot remove your own admin role.',
+  [ApiErrorCode.InvalidResetToken]: 'This reset link is invalid or has expired. Request a new one.',
 };
 
 /** HttpClient reports network failures (server down, CORS, offline) as status 0. */

@@ -188,6 +188,21 @@ describe('LoginPage', () => {
     http.expectOne(ApiPath.AuthLogin).flush(loginResponse());
   });
 
+  it('links to the forgot password page', async () => {
+    await setup();
+    expect(el.querySelector('[data-testid=forgot-password-link]')?.getAttribute('href')).toBe('/forgot-password');
+  });
+
+  it('confirms a successful password reset', async () => {
+    await setup({ [AppQueryParam.PasswordReset]: 'true' });
+    expect(el.querySelector('[data-testid=reset-success]')?.textContent).toContain('Your password has been changed');
+  });
+
+  it('does not show the reset confirmation normally', async () => {
+    await setup();
+    expect(el.querySelector('[data-testid=reset-success]')).toBeNull();
+  });
+
   it('toggles password visibility', async () => {
     await setup();
     const toggle = el.querySelector<HTMLButtonElement>('.field__action')!;

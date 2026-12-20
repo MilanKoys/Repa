@@ -1,18 +1,25 @@
 @if (auth.user(); as user) {
-  <header class="topbar">
-    <span class="topbar__brand"><span class="brand" aria-hidden="true">R</span> Repa</span>
-    <button type="button" class="button-secondary" (click)="auth.logout()">Sign out</button>
-  </header>
+  <div class="page">
+    <header class="page__header">
+      <div>
+        <h1 class="page__title">Welcome, {{ user.firstName }}</h1>
+        <p class="page__subtitle">Signed in as {{ user.email }}</p>
+      </div>
+    </header>
 
-  <main class="content">
-    <h1 class="content__title">Welcome, {{ user.firstName }}</h1>
-    <p class="content__meta">
-      Signed in as <strong>{{ user.email }}</strong>
-    </p>
-    <ul class="roles" aria-label="Your roles">
-      @for (role of user.roles; track role) {
-        <li class="role">{{ role }}</li>
-      }
-    </ul>
-  </main>
+    <dl class="panel summary">
+      <div class="summary__item">
+        <dt>Class</dt>
+        <dd>{{ user.class }}</dd>
+      </div>
+      <div class="summary__item">
+        <dt>Roles</dt>
+        <dd class="summary__roles">
+          @for (role of user.roles; track role) {
+            <span class="badge badge--accent">{{ role }}</span>
+          }
+        </dd>
+      </div>
+    </dl>
+  </div>
 }
