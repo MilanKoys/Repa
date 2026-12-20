@@ -49,7 +49,7 @@ describe('HomePage', () => {
   describe('for a student', () => {
     beforeEach(() => setup(TEST_USER));
 
-    it('puts this week first with the next step, then earlier weeks to finish', async () => {
+    it('puts this week first with the next step, then the season ribbon', async () => {
       http.expectOne(ApiPath.AttendanceWeeks).flush({
         data: {
           season: TEST_SEASON,
@@ -64,9 +64,13 @@ describe('HomePage', () => {
       expect(text(fixture, '[data-testid=current-week]')).toContain('week 3');
       expect(text(fixture, '[data-testid=current-week-action]')).toBe('Continue this week');
       expect(query(fixture, '[data-testid=current-week-action]')!.getAttribute('href')).toBe('/attendance/3');
-      const open = queryAll(fixture, '[data-testid=open-week]');
-      expect(open).toHaveLength(1);
-      expect(open[0]!.textContent).toContain('Sent back');
+      // The season ribbon: one cell per week, newest first in the DOM, each labelled with its status.
+      const cells = queryAll(fixture, '[data-testid=season-week]');
+      expect(cells).toHaveLength(3);
+      expect(cells[0]!.getAttribute('aria-label')).toContain('this week');
+      expect(cells[2]!.getAttribute('aria-label')).toBe('Week 1: Sent back');
+      expect(cells[2]!.getAttribute('href')).toBe('/attendance/1');
+      expect(text(fixture, '[data-testid=ribbon-hint]')).toBe('1 earlier week still to finish');
     });
 
     it('explains when no season is active', async () => {

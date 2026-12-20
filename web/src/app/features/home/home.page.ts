@@ -47,6 +47,7 @@ export class HomePage implements OnInit {
 
   protected readonly Icon = Icon;
   protected readonly WeekStatus = WeekStatus;
+  protected readonly WEEK_STATUS_LABELS = WEEK_STATUS_LABELS;
   protected readonly formatMinutes = formatMinutes;
   protected readonly attendanceUrl = routeUrl(AppRoute.Attendance);
   protected readonly reviewUrl = routeUrl(AppRoute.Review);

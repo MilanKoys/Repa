@@ -54,23 +54,34 @@
               </a>
             </article>
 
-            @if (openWeeks().length) {
-              <div class="panel open-weeks">
-                <h3 class="open-weeks__title">Earlier weeks to finish</h3>
-                <ul class="open-weeks__list">
-                  @for (open of openWeeks(); track open.weekNumber) {
-                    <li>
-                      <a class="open-week" [routerLink]="weekUrl(open)" data-testid="open-week">
-                        <span class="open-week__name">Week {{ open.weekNumber }}</span>
-                        <span class="open-week__dates">{{ open.startDate | date: 'd MMM' }} – {{ open.endDate | date: 'd MMM' }}</span>
-                        <app-week-status-badge [status]="open.status" />
-                        <app-icon class="open-week__chevron" [name]="Icon.ChevronRight" />
-                      </a>
-                    </li>
+            <div class="panel ribbon">
+              <div class="ribbon__head">
+                <h3 class="ribbon__title">Your season, week by week</h3>
+                <p class="ribbon__hint" data-testid="ribbon-hint">
+                  @if (openWeeks().length) {
+                    {{ openWeeks().length }} earlier {{ openWeeks().length === 1 ? 'week' : 'weeks' }} still to finish
+                  } @else {
+                    Every earlier week is submitted.
                   }
-                </ul>
+                </p>
               </div>
-            }
+              <ol class="ribbon__cells" aria-label="Weeks of the season">
+                @for (week of data.weeks; track week.weekNumber; let first = $first) {
+                  <li>
+                    <a class="week-cell" [class]="'week-cell week-cell--' + week.status" [class.week-cell--current]="first" [routerLink]="weekUrl(week)"
+                      [attr.aria-label]="'Week ' + week.weekNumber + ': ' + WEEK_STATUS_LABELS[week.status] + (first ? ', this week' : '')"
+                      data-testid="season-week">{{ week.weekNumber }}</a>
+                  </li>
+                }
+              </ol>
+              <ul class="ribbon__legend" aria-hidden="true">
+                <li><span class="week-cell week-cell--returned"></span> Sent back</li>
+                <li><span class="week-cell week-cell--draft"></span> Draft</li>
+                <li><span class="week-cell week-cell--not_started"></span> Not started</li>
+                <li><span class="week-cell week-cell--submitted"></span> Submitted</li>
+                <li><span class="week-cell week-cell--approved"></span> Approved</li>
+              </ul>
+            </div>
           } @else {
             <div class="panel state" data-testid="not-started">
               <app-icon [name]="Icon.Calendar" />

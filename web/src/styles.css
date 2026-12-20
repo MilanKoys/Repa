@@ -399,6 +399,40 @@ select.field__input { cursor: pointer; }
 .auth-card__footer a { font-weight: 600; text-decoration: none; }
 .auth-card__footer a:hover { text-decoration: underline; }
 
+/* Sign-in: a split card, the blackboard brand panel beside the form. */
+.login-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  width: min(100%, 56rem);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+.login-split__brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-8);
+  background: var(--color-shell-raised);
+  color: var(--color-shell-text);
+}
+.login-split__mark { display: flex; align-items: center; gap: var(--space-3); font-size: 1.5rem; font-weight: 800; letter-spacing: -0.025em; }
+.login-split__mark .auth-card__brand { margin: 0; }
+.login-split__lede { margin: 0; max-width: 18rem; font-size: 1.375rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.015em; }
+.login-split__note { margin: 0; color: var(--color-shell-muted); font-size: 0.875rem; }
+.login-split__form { display: grid; align-content: center; gap: var(--space-6); padding: var(--space-8); }
+.login-split__title { margin: 0; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.025em; }
+.login-split .field__input { height: 2.875rem; }
+.login-split .button--block { height: 3rem; }
+@media (max-width: 44rem) {
+  .login-split { grid-template-columns: 1fr; }
+  .login-split__brand { gap: var(--space-4); padding: var(--space-6); }
+  .login-split__lede { font-size: 1.125rem; }
+  .login-split__form { padding: var(--space-6); }
+}
+
 /* ---------- Page scaffolding inside the app shell ---------- */
 .page { max-width: 72rem; margin: 0 auto; padding: var(--space-8) var(--space-6); }
 .page--narrow { max-width: 52rem; }
