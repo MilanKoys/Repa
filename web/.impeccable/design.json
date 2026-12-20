@@ -1,0 +1,799 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T13:17:25+00:00",
+  "title": "Design System: Repa",
+  "extensions": {
+    "colorMeta": {
+      "chalk-ground": {
+        "role": "neutral",
+        "displayName": "Chalk Ground",
+        "canonical": "#eceee8",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252523",
+          "#41423f",
+          "#60625d",
+          "#81837e",
+          "#a4a6a1",
+          "#c8cac5",
+          "#eeefeb"
+        ],
+        "cssVar": "--color-bg",
+        "dark": "#111a16"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ],
+        "cssVar": "--color-surface",
+        "dark": "#17221d"
+      },
+      "paper-muted": {
+        "role": "neutral",
+        "displayName": "Paper Muted",
+        "canonical": "#f4f5f1",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252523",
+          "#424240",
+          "#61625f",
+          "#82837f",
+          "#a5a5a2",
+          "#c9c9c7",
+          "#eeefec"
+        ],
+        "cssVar": "--color-surface-muted",
+        "dark": "#1e2b25"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#17211c",
+        "tonalRamp": [
+          "#080c0a",
+          "#212724",
+          "#3c4440",
+          "#5a645f",
+          "#7a867f",
+          "#9da8a2",
+          "#c2ccc7",
+          "#e9f1ec"
+        ],
+        "cssVar": "--color-text",
+        "dark": "#e9efeb"
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#55605a",
+        "tonalRamp": [
+          "#080c0a",
+          "#212723",
+          "#3c4440",
+          "#5a645f",
+          "#7a867f",
+          "#9ea8a2",
+          "#c3ccc7",
+          "#e9f1ec"
+        ],
+        "cssVar": "--color-text-muted",
+        "dark": "#a2b2a9"
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#d8dcd3",
+        "tonalRamp": [
+          "#0a0c09",
+          "#242622",
+          "#41433e",
+          "#5f625c",
+          "#80847c",
+          "#a3a69f",
+          "#c7cac4",
+          "#edefea"
+        ],
+        "cssVar": "--color-border",
+        "dark": "#2a3a32"
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Rule Strong",
+        "canonical": "#b4bbb0",
+        "tonalRamp": [
+          "#0a0c09",
+          "#232621",
+          "#3f443d",
+          "#5e635b",
+          "#7e857a",
+          "#a1a79e",
+          "#c6cbc3",
+          "#ecf0e9"
+        ],
+        "cssVar": "--color-border-strong",
+        "dark": "#3d5147"
+      },
+      "blackboard": {
+        "role": "neutral",
+        "displayName": "Blackboard",
+        "canonical": "#24433a",
+        "tonalRamp": [
+          "#040e0a",
+          "#182924",
+          "#314740",
+          "#4c685f",
+          "#6a8b80",
+          "#90ada3",
+          "#b7d0c7",
+          "#dff4ed"
+        ],
+        "cssVar": "--color-shell",
+        "dark": "#1b3129"
+      },
+      "blackboard-raised": {
+        "role": "neutral",
+        "displayName": "Blackboard Raised",
+        "canonical": "#2f5348",
+        "tonalRamp": [
+          "#030e0a",
+          "#162a24",
+          "#2f4840",
+          "#4a695f",
+          "#668c7f",
+          "#8daea2",
+          "#b4d1c7",
+          "#ddf5ec"
+        ],
+        "cssVar": "--color-shell-raised",
+        "dark": "#28463b"
+      },
+      "chalk-on-board": {
+        "role": "neutral",
+        "displayName": "Chalk On Board",
+        "canonical": "#eef4f0",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#232624",
+          "#3f4341",
+          "#5e625f",
+          "#7e8480",
+          "#a2a6a3",
+          "#c6cac7",
+          "#ecefed"
+        ],
+        "cssVar": "--color-shell-text",
+        "dark": "#e9efeb"
+      },
+      "chalk-on-board-muted": {
+        "role": "neutral",
+        "displayName": "Chalk On Board Muted",
+        "canonical": "#b2c7bc",
+        "tonalRamp": [
+          "#060d0a",
+          "#1e2823",
+          "#38463f",
+          "#55665d",
+          "#74887e",
+          "#98aaa1",
+          "#becdc5",
+          "#e5f2eb"
+        ],
+        "cssVar": "--color-shell-muted",
+        "dark": "#b4c8bd"
+      },
+      "timetable-yellow": {
+        "role": "primary",
+        "displayName": "Timetable Yellow",
+        "canonical": "#f2c14e",
+        "tonalRamp": [
+          "#170700",
+          "#372000",
+          "#5b3c00",
+          "#815a00",
+          "#a87a00",
+          "#c79f40",
+          "#e7c479",
+          "#ffebae"
+        ],
+        "cssVar": "--color-accent",
+        "dark": "#f2c14e (unchanged)"
+      },
+      "timetable-yellow-deep": {
+        "role": "primary",
+        "displayName": "Timetable Yellow Deep",
+        "canonical": "#e8b02f",
+        "tonalRamp": [
+          "#190600",
+          "#3a1e00",
+          "#5e3a00",
+          "#845800",
+          "#ac7700",
+          "#cc9d37",
+          "#ebc374",
+          "#ffeaaa"
+        ],
+        "cssVar": "--color-accent-hover",
+        "dark": "#f6cd6c"
+      },
+      "timetable-yellow-edge": {
+        "role": "primary",
+        "displayName": "Timetable Yellow Edge",
+        "canonical": "#c99a2a",
+        "tonalRamp": [
+          "#170700",
+          "#372000",
+          "#5a3c00",
+          "#805a00",
+          "#a77a00",
+          "#c79f48",
+          "#e7c47e",
+          "#ffebb2"
+        ],
+        "note": "Hard-coded in .button border; no custom property.",
+        "dark": "#c99a2a (unchanged)"
+      },
+      "ink-on-yellow": {
+        "role": "primary",
+        "displayName": "Ink On Yellow",
+        "canonical": "#1d1a10",
+        "tonalRamp": [
+          "#0c0b07",
+          "#27251f",
+          "#44423a",
+          "#646157",
+          "#868276",
+          "#a8a59a",
+          "#ccc9bf",
+          "#f1eee6"
+        ],
+        "cssVar": "--color-on-accent",
+        "dark": "#1d1a10 (unchanged)"
+      },
+      "chalk-green": {
+        "role": "secondary",
+        "displayName": "Chalk Green",
+        "canonical": "#1d6a4f",
+        "tonalRamp": [
+          "#001007",
+          "#032d1f",
+          "#194d3a",
+          "#316f57",
+          "#4b9376",
+          "#78b49a",
+          "#a3d7bf",
+          "#d0fae6"
+        ],
+        "cssVar": "--color-link",
+        "dark": "#84d3b0"
+      },
+      "danger-red": {
+        "role": "state",
+        "displayName": "Danger Red",
+        "canonical": "#b4321f",
+        "tonalRamp": [
+          "#240000",
+          "#4b0400",
+          "#771d10",
+          "#a53626",
+          "#d4523d",
+          "#f27f6a",
+          "#ffaa97",
+          "#ffd6c5"
+        ],
+        "cssVar": "--color-danger",
+        "dark": "#ff9c8a"
+      },
+      "danger-red-deep": {
+        "role": "state",
+        "displayName": "Danger Red Deep",
+        "canonical": "#93281a",
+        "tonalRamp": [
+          "#210000",
+          "#470d06",
+          "#70261b",
+          "#9c4032",
+          "#ca5c4a",
+          "#e88675",
+          "#ffafa0",
+          "#ffdacc"
+        ],
+        "cssVar": "--color-danger-hover",
+        "dark": "#ffb8aa"
+      },
+      "danger-wash": {
+        "role": "state",
+        "displayName": "Danger Wash",
+        "canonical": "#fdecea",
+        "tonalRamp": [
+          "#0f0a09",
+          "#2a2322",
+          "#493f3e",
+          "#6a5e5c",
+          "#8d7e7d",
+          "#afa1a0",
+          "#d2c6c5",
+          "#f6eceb"
+        ],
+        "cssVar": "--color-danger-soft",
+        "dark": "rgb(255 156 138 / 0.1)"
+      },
+      "success-green": {
+        "role": "state",
+        "displayName": "Success Green",
+        "canonical": "#2a7a4b",
+        "tonalRamp": [
+          "#001103",
+          "#012e16",
+          "#174e2e",
+          "#2e7148",
+          "#489565",
+          "#75b68b",
+          "#a2d9b2",
+          "#cefcdb"
+        ],
+        "cssVar": "--color-success",
+        "dark": "#8ad8a5"
+      },
+      "success-wash": {
+        "role": "state",
+        "displayName": "Success Wash",
+        "canonical": "#e2f2e7",
+        "tonalRamp": [
+          "#080d09",
+          "#202722",
+          "#3b453e",
+          "#59655d",
+          "#78877d",
+          "#9ca9a0",
+          "#c1ccc5",
+          "#e8f1eb"
+        ],
+        "cssVar": "--color-success-soft",
+        "dark": "rgb(138 216 165 / 0.1)"
+      },
+      "info-blue": {
+        "role": "state",
+        "displayName": "Info Blue",
+        "canonical": "#2c5d9e",
+        "tonalRamp": [
+          "#000a22",
+          "#0a2547",
+          "#20426f",
+          "#38629b",
+          "#5284c7",
+          "#7ba7e4",
+          "#a5ccff",
+          "#d1f1ff"
+        ],
+        "cssVar": "--color-info",
+        "dark": "#9cc2f2"
+      },
+      "info-wash": {
+        "role": "state",
+        "displayName": "Info Wash",
+        "canonical": "#e3ecf8",
+        "tonalRamp": [
+          "#090b0f",
+          "#21252b",
+          "#3d424a",
+          "#5b626b",
+          "#7b838e",
+          "#9ea6af",
+          "#c3cad2",
+          "#eaeff6"
+        ],
+        "cssVar": "--color-info-soft",
+        "dark": "rgb(156 194 242 / 0.12)"
+      },
+      "warning-rust": {
+        "role": "state",
+        "displayName": "Warning Rust",
+        "canonical": "#a8461f",
+        "tonalRamp": [
+          "#200000",
+          "#451100",
+          "#6d2a0f",
+          "#994525",
+          "#c5613c",
+          "#e48a6a",
+          "#ffb397",
+          "#ffddc5"
+        ],
+        "cssVar": "--color-warning",
+        "dark": "#f7b08f"
+      },
+      "warning-wash": {
+        "role": "state",
+        "displayName": "Warning Wash",
+        "canonical": "#fdebe2",
+        "tonalRamp": [
+          "#0f0a07",
+          "#2b231f",
+          "#4a3f3a",
+          "#6b5e57",
+          "#8e7f77",
+          "#b0a29a",
+          "#d3c6c0",
+          "#f7ece7"
+        ],
+        "cssVar": "--color-warning-soft",
+        "dark": "rgb(247 176 143 / 0.12)"
+      },
+      "subject-ink": {
+        "role": "subject",
+        "displayName": "Subject Ink",
+        "canonical": "#17211c",
+        "tonalRamp": [
+          "#080c0a",
+          "#212724",
+          "#3c4440",
+          "#5a645f",
+          "#7a867f",
+          "#9da8a2",
+          "#c2ccc7",
+          "#e9f1ec"
+        ],
+        "cssVar": "--subject-ink",
+        "dark": "#17211c (unchanged; Subject Ink stays dark in both themes)"
+      },
+      "subject-yellow": {
+        "role": "subject",
+        "displayName": "Subject Yellow",
+        "canonical": "#e6d96c",
+        "tonalRamp": [
+          "#110b00",
+          "#2d2500",
+          "#4c4300",
+          "#6e6300",
+          "#928400",
+          "#b3a84d",
+          "#d5cc82",
+          "#f8f1b5"
+        ],
+        "cssVar": "--subject-0",
+        "dark": "#e6d96c (unchanged; Subject Ink stays dark in both themes)"
+      },
+      "subject-sky": {
+        "role": "subject",
+        "displayName": "Subject Sky",
+        "canonical": "#93bde9",
+        "tonalRamp": [
+          "#010c1a",
+          "#12263b",
+          "#29445f",
+          "#436487",
+          "#5e86af",
+          "#86a9ce",
+          "#aecded",
+          "#d8f2ff"
+        ],
+        "cssVar": "--subject-1",
+        "dark": "#93bde9 (unchanged; Subject Ink stays dark in both themes)"
+      },
+      "subject-coral": {
+        "role": "subject",
+        "displayName": "Subject Coral",
+        "canonical": "#f2a08f",
+        "tonalRamp": [
+          "#1b0301",
+          "#3e1811",
+          "#643127",
+          "#8d4d40",
+          "#b76b5b",
+          "#d69182",
+          "#f5b8ab",
+          "#ffe1d5"
+        ],
+        "cssVar": "--subject-2",
+        "dark": "#f2a08f (unchanged; Subject Ink stays dark in both themes)"
+      },
+      "subject-mint": {
+        "role": "subject",
+        "displayName": "Subject Mint",
+        "canonical": "#9fd4ab",
+        "tonalRamp": [
+          "#010f04",
+          "#112c19",
+          "#294b32",
+          "#426d4d",
+          "#5e906a",
+          "#86b290",
+          "#afd4b7",
+          "#d9f8df"
+        ],
+        "cssVar": "--subject-3",
+        "dark": "#9fd4ab (unchanged; Subject Ink stays dark in both themes)"
+      },
+      "subject-lilac": {
+        "role": "subject",
+        "displayName": "Subject Lilac",
+        "canonical": "#c7aeea",
+        "tonalRamp": [
+          "#0f0619",
+          "#2b1e3a",
+          "#49395e",
+          "#6a5685",
+          "#8d75ad",
+          "#af9acc",
+          "#d2c0ec",
+          "#f5e7ff"
+        ],
+        "cssVar": "--subject-4",
+        "dark": "#c7aeea (unchanged; Subject Ink stays dark in both themes)"
+      },
+      "subject-orange": {
+        "role": "subject",
+        "displayName": "Subject Orange",
+        "canonical": "#f5ad6b",
+        "tonalRamp": [
+          "#1b0400",
+          "#3d1b00",
+          "#623500",
+          "#8a5215",
+          "#b3712d",
+          "#d39660",
+          "#f2bd8f",
+          "#ffe5bf"
+        ],
+        "cssVar": "--subject-5",
+        "dark": "#f5ad6b (unchanged; Subject Ink stays dark in both themes)"
+      },
+      "subject-teal": {
+        "role": "subject",
+        "displayName": "Subject Teal",
+        "canonical": "#85cfc5",
+        "tonalRamp": [
+          "#00100d",
+          "#012c28",
+          "#174c46",
+          "#2e6d66",
+          "#489188",
+          "#75b3aa",
+          "#a2d5ce",
+          "#cef9f2"
+        ],
+        "cssVar": "--subject-6",
+        "dark": "#85cfc5 (unchanged; Subject Ink stays dark in both themes)"
+      },
+      "subject-pink": {
+        "role": "subject",
+        "displayName": "Subject Pink",
+        "canonical": "#efa9cb",
+        "tonalRamp": [
+          "#18040e",
+          "#391929",
+          "#5d3248",
+          "#834d69",
+          "#ab6b8b",
+          "#cb91ad",
+          "#ecb8d0",
+          "#ffe0f4"
+        ],
+        "cssVar": "--subject-7",
+        "dark": "#efa9cb (unchanged; Subject Ink stays dark in both themes)"
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles (.page__title); auth titles 1.5rem."
+      },
+      "subject": {
+        "displayName": "Subject",
+        "purpose": "Class abbreviation inside a timetable block."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text."
+      },
+      "body-sm": {
+        "displayName": "Body Sm",
+        "purpose": "Buttons, table cells, subtitles, alerts."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, chips, back link."
+      },
+      "day-head": {
+        "displayName": "Day Head",
+        "purpose": "Uppercase weekday heads over timetable lanes (.day-head)."
+      },
+      "figures": {
+        "displayName": "Figures",
+        "purpose": "Minutes, totals and counts, tabular."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-sm",
+        "value": "0 1px 2px rgb(23 33 28 / 0.06)",
+        "dark": "0 1px 2px rgb(0 0 0 / 0.35)",
+        "purpose": "Resting panels."
+      },
+      {
+        "name": "shadow-lg",
+        "value": "0 1px 2px rgb(23 33 28 / 0.05), 0 14px 32px -10px rgb(23 33 28 / 0.22)",
+        "dark": "0 1px 2px rgb(0 0 0 / 0.3), 0 14px 32px -10px rgb(0 0 0 / 0.6)",
+        "purpose": "Auth card, toasts, open drawer, hovered or editing timetable block."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 3px var(--color-focus-ring)",
+        "purpose": "Focus on all interactive controls; danger ring on danger controls, accent ring on the shell rail."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Block lift (140ms), toast entry and drawer slide (200ms)."
+      },
+      {
+        "name": "duration-control",
+        "value": "120ms",
+        "purpose": "Colour and border transitions on buttons, inputs, chips."
+      },
+      {
+        "name": "press",
+        "value": "translateY(1px) over 80ms",
+        "purpose": "Button active state."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Removes block lift, toast and drawer motion and skeleton shimmer; spinner slows to 2s."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "40rem",
+        "note": "Also the .tt-container container-query width where days stack."
+      },
+      {
+        "name": "drawer",
+        "value": "48rem"
+      },
+      {
+        "name": "touch",
+        "value": "pointer: coarse"
+      }
+    ],
+    "timetableScale": {
+      "lessonMinutes": 45,
+      "lessonRem": 4,
+      "maxMinutes": 360,
+      "source": "src/app/core/attendance/subject-color.ts"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Timetable-yellow primary action; one per decision.",
+      "html": "<button class=\"ds-btn\">Submit week</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:2.5rem;padding:0 1rem;border:1px solid #c99a2a;border-radius:var(--radius-md,.5rem);background:var(--color-accent,#f2c14e);color:var(--color-on-accent,#1d1a10);font:inherit;font-family:Figtree,system-ui,sans-serif;font-size:.9375rem;font-weight:700;cursor:pointer;transition:background-color 120ms,transform 80ms}.ds-btn:hover{background:var(--color-accent-hover,#e8b02f)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--color-focus-ring,rgb(29 106 79 / .38))}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Paper button for Save, Back, Cancel.",
+      "html": "<button class=\"ds-btn-secondary\">Save</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;height:2.5rem;padding:0 1rem;border:1px solid var(--color-border-strong,#b4bbb0);border-radius:var(--radius-md,.5rem);background:var(--color-surface,#fff);color:var(--color-text,#17211c);font-family:Figtree,system-ui,sans-serif;font-size:.9375rem;font-weight:700;cursor:pointer}.ds-btn-secondary:hover{background:var(--color-surface-muted,#f4f5f1)}.ds-btn-secondary:active{transform:translateY(1px)}.ds-btn-secondary:focus-visible{outline:none;box-shadow:0 0 0 3px var(--color-focus-ring,rgb(29 106 79 / .38))}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Solid red for destructive confirmation.",
+      "html": "<button class=\"ds-btn-danger\">Delete user</button>",
+      "css": ".ds-btn-danger{display:inline-flex;align-items:center;height:2.5rem;padding:0 1rem;border:1px solid transparent;border-radius:var(--radius-md,.5rem);background:var(--color-danger,#b4321f);color:#fff;font-family:Figtree,system-ui,sans-serif;font-size:.9375rem;font-weight:700;cursor:pointer}.ds-btn-danger:hover{background:var(--color-danger-hover,#93281a)}.ds-btn-danger:active{transform:translateY(1px)}.ds-btn-danger:focus-visible{outline:none;box-shadow:0 0 0 3px var(--color-danger-ring,rgb(180 50 31 / .28))}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field-input",
+      "description": "Label above, 2.75rem input, chalk-green focus.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field__label\">Class</span><input class=\"ds-field__input\" value=\"ODB\"></label>",
+      "css": ".ds-field{display:grid;gap:.5rem;font-family:Figtree,system-ui,sans-serif;color:var(--color-text,#17211c)}.ds-field__label{font-size:.875rem;font-weight:600}.ds-field__input{height:2.75rem;padding:0 .75rem;border:1px solid var(--color-border-strong,#b4bbb0);border-radius:var(--radius-md,.5rem);background:var(--color-surface,#fff);color:inherit;font:inherit}.ds-field__input:hover{border-color:var(--color-text-muted,#55605a)}.ds-field__input:focus-visible{outline:none;border-color:var(--color-link,#1d6a4f);box-shadow:0 0 0 3px var(--color-focus-ring,rgb(29 106 79 / .38))}"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Pill toggle with count; pressed turns blackboard green.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"true\">Waiting <b>4</b></button> <button class=\"ds-chip\" aria-pressed=\"false\">Approved <b>12</b></button>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:.5rem;height:2rem;padding:0 .75rem;border:1px solid var(--color-border,#d8dcd3);border-radius:999px;background:var(--color-surface,#fff);color:var(--color-text-muted,#55605a);font-family:Figtree,system-ui,sans-serif;font-size:.875rem;font-weight:600;cursor:pointer}.ds-chip b{color:var(--color-text,#17211c);font-weight:700;font-variant-numeric:tabular-nums}.ds-chip:hover{border-color:var(--color-border-strong,#b4bbb0);color:var(--color-text,#17211c)}.ds-chip:focus-visible{outline:none;box-shadow:0 0 0 3px var(--color-focus-ring,rgb(29 106 79 / .38))}.ds-chip:active{transform:translateY(1px)}.ds-chip[aria-pressed=true]{border-color:var(--color-shell,#24433a);background:var(--color-shell,#24433a);color:var(--color-shell-text,#eef4f0)}.ds-chip[aria-pressed=true] b{color:inherit}"
+    },
+    {
+      "name": "Status Tag",
+      "kind": "chip",
+      "description": "Week status pill with a leading dot in a fixed state tone.",
+      "html": "<span class=\"ds-status ds-status--info\">Submitted</span> <span class=\"ds-status ds-status--success\">Approved</span> <span class=\"ds-status ds-status--warning\">Returned</span>",
+      "css": ".ds-status{display:inline-flex;align-items:center;gap:.375rem;padding:.0625rem .5rem;border:1px solid transparent;border-radius:999px;font-family:Figtree,system-ui,sans-serif;font-size:.75rem;font-weight:600;line-height:1.5}.ds-status::before{content:'';width:.4375rem;height:.4375rem;border-radius:50%;background:currentColor}.ds-status--info{background:var(--color-info-soft,#e3ecf8);border-color:var(--color-info-border,#b9cdea);color:var(--color-info,#2c5d9e)}.ds-status--success{background:var(--color-success-soft,#e2f2e7);border-color:var(--color-success-border,#b3d9bf);color:var(--color-success,#2a7a4b)}.ds-status--warning{background:var(--color-warning-soft,#fdebe2);border-color:var(--color-warning-border,#f1c4ad);color:var(--color-warning,#a8461f)}"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link-active",
+      "description": "Blackboard rail with the yellow R and chalk nav links.",
+      "html": "<nav class=\"ds-rail\"><div class=\"ds-rail__brand\"><span class=\"ds-logo\">R</span>Repa</div><a class=\"ds-nav ds-nav--active\" href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><path d=\"M3 9h18M8 2v4M16 2v4\"/></svg>Attendance</a><a class=\"ds-nav\" href=\"#\">Seasons</a></nav>",
+      "css": ".ds-rail{width:15rem;padding:0 .75rem .75rem;background:var(--color-shell,#24433a);color:var(--color-shell-text,#eef4f0);font-family:Figtree,system-ui,sans-serif}.ds-rail__brand{display:flex;align-items:center;gap:.75rem;height:3.5rem;padding:0 .5rem;font-size:1.1875rem;font-weight:800;letter-spacing:-.02em}.ds-logo{display:inline-grid;place-items:center;width:1.875rem;height:1.875rem;border-radius:.375rem;background:var(--color-accent,#f2c14e);color:var(--color-shell,#24433a);font-size:1rem;font-weight:800}.ds-nav{display:flex;align-items:center;gap:.75rem;height:2.5rem;padding:0 .75rem;border-radius:.5rem;color:var(--color-shell-muted,#b2c7bc);font-size:.9375rem;font-weight:600;text-decoration:none}.ds-nav:hover,.ds-nav--active{background:var(--color-shell-raised,#2f5348);color:var(--color-shell-text,#eef4f0)}.ds-nav--active svg{color:var(--color-accent,#f2c14e)}.ds-nav:focus-visible{outline:none;box-shadow:0 0 0 3px var(--color-accent,#f2c14e)}.ds-nav:active{background:var(--color-shell-raised,#2f5348)}"
+    },
+    {
+      "name": "Week Band with Entry Rows",
+      "kind": "composite",
+      "refersTo": "week-band",
+      "description": "The week as one band of subject colours (each entry's share of the week's minutes), its total, then entry rows led by a class tile.",
+      "html": "<div class=\"ds-week\"><div class=\"ds-band\"><span style=\"flex-grow:90;background:#c7aeea\">ETC</span><span style=\"flex-grow:45;background:#efa9cb\">ZWL</span><span style=\"flex-grow:45;background:#f5ad6b\">SJL</span></div><ol class=\"ds-rows\"><li class=\"ds-row\"><span class=\"ds-code\" style=\"background:#c7aeea\">ETC</span><p>Soldering practice, measuring with a multimeter</p><b>1 h 30 min</b></li><li class=\"ds-row\"><span class=\"ds-code\" style=\"background:#efa9cb\">ZWL</span><p>Welding, preparing material</p><b>45 min</b></li></ol></div>",
+      "css": ".ds-week{display:grid;gap:.75rem;font-family:Figtree,system-ui,sans-serif;color:#17211c}.ds-band{display:flex;gap:2px;height:3rem;border-radius:.5rem;overflow:hidden}.ds-band span{flex-basis:0;display:flex;align-items:center;padding:0 .5rem;font-size:.8125rem;font-weight:800;letter-spacing:.02em;color:#17211c}.ds-rows{display:grid;gap:.5rem;margin:0;padding:0;list-style:none}.ds-row{display:grid;grid-template-columns:4.75rem 1fr auto;align-items:center;min-height:3.5rem;border:1px solid #d8dcd3;border-radius:.5rem;background:#fff;overflow:hidden}.ds-code{align-self:stretch;display:grid;place-items:center;font-weight:800;letter-spacing:.02em}.ds-row p{margin:0;padding:.75rem 1rem}.ds-row b{padding:0 1rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}"
+    },
+    {
+      "name": "Subject Tag",
+      "kind": "chip",
+      "refersTo": "subject-tag",
+      "description": "Class abbreviation as a small coloured mark in lists and the legend.",
+      "html": "<span class=\"ds-tag\" style=\"--subject:#f2a08f\">SJL</span> <span class=\"ds-tag\" style=\"--subject:#c7aeea\">ANJ</span>",
+      "css": ".ds-tag{display:inline-flex;align-items:center;height:1.5rem;padding:0 .5rem;border-radius:.375rem;background:var(--subject,#f4f5f1);color:#17211c;font-family:Figtree,system-ui,sans-serif;font-size:.8125rem;font-weight:800;letter-spacing:.02em}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Class Timetable",
+    "overview": "**Creative North Star: \"The Class Timetable\"**\n\nA week in Repa reads like the timetable on the classroom wall, without its day columns: a week is one list of entries (class abbreviation, what was done, minutes), and every class abbreviation owns one colour. The week shows as a single band of those colours, each segment as wide as its share of the week's minutes, above the entries themselves. Students fill the band entry by entry and submit; admins open the same band and list to approve or send back. The frame around it is the blackboard: a deep green rail with chalk-coloured text, and the R mark on timetable yellow.\n\nThe system is flat and printed rather than glassy. Colour carries meaning (one action colour, one colour per subject, fixed state colours), never decoration. It refuses the grey-panel SaaS dashboard with a single blue accent, and it refuses the ruled bureaucratic form. Light and dark themes follow the device; dark mode is the timetable pinned on the blackboard itself.\n\nAll text pairs meet WCAG 2.1 AA (4.5:1). Interface copy is English today with Slovak planned, so labels must tolerate longer words.",
+    "keyCharacteristics": [
+      "Blackboard-green shell, chalk-grey ground, white paper panels.",
+      "Timetable yellow is the one action and brand colour.",
+      "Subjects are colours from one fixed eight-hue palette, hashed from the abbreviation.",
+      "The week band shows time as width: each entry's share of the week.",
+      "Figtree: heavy (800) for subject codes, totals and titles; regular for text; tabular figures for numbers."
+    ],
+    "rules": [
+      {
+        "name": "The One Yellow Rule",
+        "body": "Timetable yellow means \"do this\" or \"this is Repa\": the primary action, the R mark, selection. It is never a subject colour, a status, or a decorative fill."
+      },
+      {
+        "name": "The Hashed Subject Rule",
+        "body": "A subject's colour always comes from `subjectClass()` in `core/attendance/subject-color.ts` (a stable hash of the trimmed, upper-cased abbreviation into eight slots). The same abbreviation is the same colour on every screen, for every student; never pick a subject colour by hand or by list position."
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Any number that sits next to another number (minutes, totals, counts, dates in tables) uses tabular figures."
+      },
+      {
+        "name": "The Share-of-Week Rule",
+        "body": "The band draws each entry's minutes as its share of the week's total (flex-grow by minutes, in the order written). Entry rows state minutes as text; nothing sizes a row by its minutes."
+      }
+    ],
+    "dos": [
+      "**Do** use timetable yellow (#f2c14e) only for the primary action, the R mark and selection; one yellow button per decision.",
+      "**Do** colour every subject through `subjectClass()` so the same abbreviation is the same hue everywhere, with Subject Ink (#17211c) text.",
+      "**Do** show a week's time as the band (share of the week) plus minutes as text on each entry.",
+      "**Do** keep page-local class names distinct from the global `entry-row`, `entries` and `subject-tag` classes.",
+      "**Do** put new screens in the shell's `.page` scaffold, on paper panels, with the shared button, field, chip, table and alert classes.",
+      "**Do** keep every text pair at 4.5:1 or better in both themes, and give interactive elements the 3px focus ring.",
+      "**Do** use tabular figures for minutes, totals and counts."
+    ],
+    "donts": [
+      "**Don't** use yellow as a subject, status or decorative colour, and don't add a second accent colour.",
+      "**Don't** pick subject colours by hand, by index in a list, or vary them between screens.",
+      "**Don't** bring back per-day structure; entries belong to the week, not to a date.",
+      "**Don't** put eyebrow or kicker labels above headings.",
+      "**Don't** use coloured side stripes (border-left accents) on cards, alerts or rows.",
+      "**Don't** use gradient fills on surfaces, buttons or the band; the skeleton shimmer is the only gradient and it stops under reduced motion.",
+      "**Don't** use yellow for in-page actions like Add entry; it is reserved for the page's decision."
+    ]
+  }
+}
