@@ -36,21 +36,56 @@ describe('AttendanceWeeksPage', () => {
   });
   afterEach(() => http.verify());
 
-  it('lists weeks with status and links to each', async () => {
-    http.expectOne(ApiPath.AttendanceWeeks).flush({
-      data: {
-        season: TEST_SEASON,
-        weeks: [summary(2, '2026-09-21', WeekStatus.Draft, 90), summary(1, '2026-09-14', WeekStatus.Approved, 300)],
-      },
-    });
+  /** Newest first, as the API sends them. */
+  const SEASON = [
+    summary(6, '2026-10-19', WeekStatus.Draft, 90),
+    summary(5, '2026-10-12', WeekStatus.Approved, 300),
+    summary(4, '2026-10-05', WeekStatus.NotStarted),
+    summary(3, '2026-09-28', WeekStatus.Returned, 120),
+    summary(2, '2026-09-21', WeekStatus.Draft, 45),
+    summary(1, '2026-09-14', WeekStatus.Submitted, 200),
+  ];
+
+  async function load(weeks: WeekSummary[] = SEASON): Promise<void> {
+    http.expectOne(ApiPath.AttendanceWeeks).flush({ data: { season: TEST_SEASON, weeks } });
     await fixture.whenStable();
-    const rows = queryAll<HTMLAnchorElement>(fixture, '[data-testid=week]');
-    expect(rows).toHaveLength(2);
-    expect(rows[0]!.textContent).toContain('Week 2');
-    expect(rows[0]!.textContent).toContain('This week');
-    expect(rows[0]!.textContent).toContain('1 h 30 min');
-    expect(rows[1]!.textContent).toContain('Approved');
-    expect(rows[1]!.getAttribute('href')).toBe('/attendance/1');
+  }
+
+  it('leads with this week and its next step', async () => {
+    await load();
+    const current = query<HTMLAnchorElement>(fixture, '[data-testid=current-week]')!;
+    expect(current.textContent).toContain('Week 6');
+    expect(current.textContent).toContain('1 h 30 min');
+    expect(current.textContent).toContain('Continue');
+    expect(current.getAttribute('href')).toBe('/attendance/6');
+  });
+
+  it('lists only earlier weeks that still need work, sent back first', async () => {
+    await load();
+    const todo = queryAll<HTMLAnchorElement>(fixture, '[data-testid=todo-week]');
+    expect(todo.map((row) => row.querySelector('.week__title')!.textContent!.trim())).toEqual(['Week 3', 'Week 2', 'Week 4']);
+    expect(todo[0]!.getAttribute('href')).toBe('/attendance/3');
+    expect(text(fixture, '#todo-title')).toBe('Still to finish 3');
+  });
+
+  it('hides the to-do list when every earlier week is done', async () => {
+    await load([summary(2, '2026-09-21', WeekStatus.NotStarted), summary(1, '2026-09-14', WeekStatus.Approved, 60)]);
+    expect(query(fixture, '#todo-title')).toBeNull();
+    expect(text(fixture, '[data-testid=current-week]')).toContain('Start this week');
+  });
+
+  it('shows the whole season as a calendar, month by month', async () => {
+    await load();
+    const months = queryAll(fixture, '.month');
+    expect(months.map((m) => m.getAttribute('aria-label'))).toEqual(['September 2026', 'October 2026']);
+    const cells = queryAll<HTMLAnchorElement>(fixture, '[data-testid=season-week]');
+    expect(cells.map((c) => c.textContent!.trim())).toEqual(['1', '2', '3', '4', '5', '6']);
+    expect(cells[2]!.classList).toContain(`week-cell--${WeekStatus.Returned}`);
+    expect(cells[2]!.getAttribute('aria-label')).toBe('Week 3, 28 Sep: Sent back, 2 h');
+    expect(cells[5]!.classList).toContain('week-cell--current');
+    expect(cells[5]!.getAttribute('aria-label')).toContain('this week');
+    expect(cells[0]!.getAttribute('href')).toBe('/attendance/1');
+    expect(text(fixture, '[data-testid=season-legend]')).toContain('Approved 1');
   });
 
   it('explains when no season is active', async () => {

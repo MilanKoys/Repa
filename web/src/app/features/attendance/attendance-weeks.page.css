@@ -1,26 +1,81 @@
+/* This week: the one card that matters most, with its next step. */
+.now {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-4);
+  align-items: center;
+  margin-bottom: var(--space-6);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  color: inherit;
+  text-decoration: none;
+}
+.now:hover { border-color: var(--color-border-strong); }
+.now:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-focus-ring); }
+.now--returned { border-color: var(--color-warning-border); }
+.now__label { grid-column: 1; color: var(--color-text-muted); font-size: 0.875rem; font-weight: 600; }
+.now__title { grid-column: 1; display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+.now__meta { grid-column: 1; color: var(--color-text-muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.now__action {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 2.75rem;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.now:hover .now__action { background: var(--color-accent-hover); }
+.now__action--quiet, .now:hover .now__action--quiet { background: var(--color-surface-muted); color: var(--color-text); }
+
+.section-title { margin: 0 0 var(--space-3); font-size: 0.9375rem; font-weight: 700; }
+.section-title__count { margin-left: var(--space-1); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+
+/* Weeks to finish: compact rows. */
+.todo { margin-bottom: var(--space-6); }
 .weeks { margin: 0; padding: 0; list-style: none; overflow: hidden; }
 .weeks li + li { border-top: 1px solid var(--color-border); }
-
 .week {
   display: grid;
-  grid-template-columns: 1fr auto auto auto;
+  grid-template-columns: 1fr auto auto;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-3) var(--space-5);
   color: inherit;
   text-decoration: none;
 }
 .week:hover { background: var(--color-surface-muted); }
 .week:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--color-focus-ring); }
-
 .week__main { display: grid; gap: 0.125rem; }
-.week__title { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; }
-.week__meta { text-align: right; }
-.week__dates, .week__meta { color: var(--color-text-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.week__title { font-weight: 600; }
+.week__dates { color: var(--color-text-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 .week__chevron { color: var(--color-text-muted); }
 
+/* The season: a month per row, a cell per week, read like a wall calendar. */
+.season { display: grid; gap: var(--space-4); padding: var(--space-5); }
+.season__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.season__head .section-title { margin: 0; }
+.season__legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; color: var(--color-text-muted); font-size: 0.8125rem; }
+.season__legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.season__legend .week-cell { width: 0.875rem; height: 0.875rem; }
+.season__legend-count { color: var(--color-text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.season__months { display: grid; grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr)); gap: var(--space-3) var(--space-6); }
+.month { display: grid; grid-template-columns: 3.5rem 1fr; align-items: center; gap: var(--space-3); }
+.month__name { display: grid; font-size: 0.875rem; font-weight: 700; line-height: 1.2; }
+.month__year { color: var(--color-text-muted); font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.month__weeks { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; }
+
 @media (max-width: 36rem) {
-  .week { grid-template-columns: 1fr auto auto; gap: var(--space-2) var(--space-3); }
-  .week__meta { grid-column: 1; grid-row: 2; }
-  .week__chevron { grid-row: 1 / span 2; grid-column: 3; }
+  .now { grid-template-columns: 1fr; }
+  .now__action { grid-column: 1; grid-row: auto; justify-content: center; margin-top: var(--space-3); }
+  .week { gap: var(--space-2) var(--space-3); padding-inline: var(--space-4); }
+  .season { padding: var(--space-4); }
 }

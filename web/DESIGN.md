@@ -246,6 +246,9 @@ Blackboard rail: brand row with the yellow R, nav links 2.5rem high in chalk-mut
 ### Tables and panels
 Paper panels with hairline borders and shadow-sm. Tables: uppercase muted column heads, 0.75rem by 1rem cells, hover rows in paper muted, whole-row links with a chevron. Under 48rem `.table--stack` turns rows into labelled cards. Long lists page at 25 rows with `app-pagination` ("Showing 26–50 of 108", pages collapsing around the current one). When a list mixes classes, each class opens with a heading row ("Class 2 · 27 students") instead of a class column.
 
+### Week cells and the season calendar
+`.week-cell` is a 2.75rem square holding a week number, coloured by status (not started dashed, draft muted, submitted info, approved success, sent back warning); the current week gets a dark outline. They make the home page's season ribbon and the Attendance page's season calendar: one row per month (month name, year on the first month and each January), a legend with counts per status. Long histories stay one glance tall; only weeks that still need the student get full rows ("Still to finish").
+
 ### Alerts, toasts, states
 Alerts are washed boxes in a state colour (danger default; success, warning, info variants). Toasts are paper cards with shadow-lg sliding up 0.5rem in 200ms. Loading uses skeleton lines at the content's own geometry; empty and error states are centred, muted, with one icon.
 

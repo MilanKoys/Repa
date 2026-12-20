@@ -36,30 +36,89 @@
         </p>
       </div>
     } @else {
-      <ol class="panel weeks" aria-label="Weeks">
-        @for (week of data.weeks; track week.weekNumber; let first = $first) {
-          <li>
-            <a class="week" [routerLink]="weekUrl(week)" data-testid="week">
-              <span class="week__main">
-                <span class="week__title">
-                  Week {{ week.weekNumber }}
-                  @if (first) {
-                    <span class="badge">This week</span>
-                  }
-                </span>
-                <span class="week__dates">{{ week.startDate | date: 'd MMM' }} – {{ week.endDate | date: 'd MMM' }}</span>
-              </span>
-              <span class="week__meta">
-                @if (week.entryCount) {
-                  {{ week.entryCount }} {{ week.entryCount === 1 ? 'entry' : 'entries' }} · {{ formatMinutes(week.totalMinutes) }}
+      <!-- This week leads, with the one thing to do next. -->
+      @if (current(); as week) {
+        <a class="now" [class]="'now now--' + week.status" [routerLink]="weekUrl(week)" data-testid="current-week">
+          <span class="now__label">This week</span>
+          <span class="now__title">
+            Week {{ week.weekNumber }}
+            <app-week-status-badge [status]="week.status" />
+          </span>
+          <span class="now__meta">
+            {{ week.startDate | date: 'd MMM' }} – {{ week.endDate | date: 'd MMM' }}
+            @if (week.entryCount) {
+              · {{ week.entryCount }} {{ week.entryCount === 1 ? 'entry' : 'entries' }} · {{ formatMinutes(week.totalMinutes) }}
+            }
+          </span>
+          <span class="now__action" [class.now__action--quiet]="week.status === WeekStatus.Submitted || week.status === WeekStatus.Approved">
+            {{ CURRENT_ACTION[week.status] }} <app-icon [name]="Icon.ArrowRight" />
+          </span>
+        </a>
+      }
+
+      <!-- Only the earlier weeks that still need the student. -->
+      @if (toFinish().length) {
+        <section class="todo" aria-labelledby="todo-title">
+          <h2 class="section-title" id="todo-title">
+            Still to finish <span class="section-title__count">{{ toFinish().length }}</span>
+          </h2>
+          <ol class="panel weeks">
+            @for (week of toFinish(); track week.weekNumber) {
+              <li>
+                <a class="week" [routerLink]="weekUrl(week)" data-testid="todo-week">
+                  <span class="week__main">
+                    <span class="week__title">Week {{ week.weekNumber }}</span>
+                    <span class="week__dates">
+                      {{ week.startDate | date: 'd MMM' }} – {{ week.endDate | date: 'd MMM' }}
+                      @if (week.entryCount) {
+                        · {{ formatMinutes(week.totalMinutes) }}
+                      }
+                    </span>
+                  </span>
+                  <app-week-status-badge [status]="week.status" />
+                  <app-icon class="week__chevron" [name]="Icon.ChevronRight" />
+                </a>
+              </li>
+            }
+          </ol>
+        </section>
+      }
+
+      <!-- The whole season at a glance: one row per month, one cell per week. -->
+      <section class="panel season" aria-labelledby="season-title">
+        <div class="season__head">
+          <h2 class="section-title" id="season-title">Your season</h2>
+          <ul class="season__legend" data-testid="season-legend">
+            @for (entry of legend(); track entry.status) {
+              <li>
+                <span [class]="'week-cell week-cell--' + entry.status" aria-hidden="true"></span>
+                {{ entry.label }} <span class="season__legend-count">{{ entry.count }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+        <div class="season__months">
+          @for (month of months(); track month.month) {
+            <div class="month" role="group" [attr.aria-label]="month.month | date: 'MMMM y'">
+              <span class="month__name" aria-hidden="true">
+                {{ month.month | date: 'MMM' }}
+                @if (month.showYear) {
+                  <span class="month__year">{{ month.month | date: 'y' }}</span>
                 }
               </span>
-              <app-week-status-badge [status]="week.status" />
-              <app-icon class="week__chevron" [name]="Icon.ChevronRight" />
-            </a>
-          </li>
-        }
-      </ol>
+              <ol class="month__weeks">
+                @for (week of month.weeks; track week.weekNumber) {
+                  <li>
+                    <a [class]="'week-cell week-cell--' + week.status" [class.week-cell--current]="week === current()"
+                      [routerLink]="weekUrl(week)" [attr.aria-label]="cellLabel(week, week.startDate | date: 'd MMM')"
+                      [attr.title]="cellLabel(week, week.startDate | date: 'd MMM')" data-testid="season-week">{{ week.weekNumber }}</a>
+                  </li>
+                }
+              </ol>
+            </div>
+          }
+        </div>
+      </section>
     }
   }
 </div>
