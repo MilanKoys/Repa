@@ -12,6 +12,6 @@ await Promise.all(
   [UserModel, PasswordResetTokenModel, SeasonModel, AttendanceWeekModel].map((model) => model.syncIndexes()),
 );
 
-createApp().listen(env.PORT, () => {
-  console.log(`API listening on http://localhost:${env.PORT}`);
+createApp().listen(env.PORT, env.HOST, () => {
+  console.log(`API listening on http://${env.HOST}:${env.PORT}`);
 });
