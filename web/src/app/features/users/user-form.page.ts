@@ -44,6 +44,16 @@ export class UserFormPage implements OnInit {
   protected readonly passwordVisible = signal(false);
 
   protected readonly model = signal<UserFormModel>(emptyUserForm());
+
+  /** Header initials and name, following the form as it is typed. */
+  protected readonly initials = computed(() => {
+    const { firstName, lastName } = this.model();
+    return firstName.trim().charAt(0) + lastName.trim().charAt(0) || '?';
+  });
+  protected readonly displayName = computed(() => {
+    const { firstName, lastName } = this.model();
+    return `${firstName} ${lastName}`.trim() || 'New user';
+  });
   protected readonly userForm = form(this.model, (path) =>
     validateStandardSchema(path, () => (this.isEdit() ? editUserFormSchema : createUserFormSchema)),
   );

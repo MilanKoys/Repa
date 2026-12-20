@@ -61,6 +61,18 @@ describe('UserFormPage', () => {
   afterEach(() => http.verify());
 
   describe('creating', () => {
+    it('shows who is being added in the header as the form is filled', async () => {
+      await setup();
+      expect(text(fixture, '.user-card__name')).toBe('New user');
+      expect(text(fixture, '.user-card__avatar')).toBe('?');
+      await typeInto(fixture, '#firstName', 'Alan');
+      await typeInto(fixture, '#lastName', 'Turing');
+      await typeInto(fixture, '#class', '4');
+      expect(text(fixture, '.user-card__name')).toBe('Alan Turing');
+      expect(text(fixture, '.user-card__avatar')).toBe('AT');
+      expect(text(fixture, '.user-card__meta')).toContain('Class 4');
+    });
+
     it('starts empty with the user role selected', async () => {
       await setup();
       expect(text(fixture, 'h1')).toBe('Add user');
