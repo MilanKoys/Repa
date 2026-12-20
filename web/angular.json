@@ -68,7 +68,8 @@
               "exclude": [
                 "@repa/shared"
               ]
-            }
+            },
+            "proxyConfig": "proxy.conf.json"
           }
         },
         "test": {

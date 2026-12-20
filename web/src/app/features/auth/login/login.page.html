@@ -1,0 +1,74 @@
+<main class="login">
+  <section class="card" aria-labelledby="login-title">
+    <header class="card__header">
+      <span class="brand" aria-hidden="true">R</span>
+      <h1 id="login-title" class="card__title">Sign in to Repa</h1>
+      <p class="card__subtitle">Use the account your administrator created for you.</p>
+    </header>
+
+    @if (serverError(); as message) {
+      <div class="alert" role="alert" data-testid="server-error">{{ message }}</div>
+    }
+
+    <form class="form" (submit)="onSubmit($event)" novalidate>
+      @let email = loginForm.email();
+      @let emailInvalid = email.touched() && email.invalid();
+      <div class="field">
+        <label class="field__label" for="email">Email</label>
+        <input
+          id="email"
+          class="field__input"
+          type="email"
+          autocomplete="username"
+          inputmode="email"
+          spellcheck="false"
+          autofocus
+          [formField]="loginForm.email"
+          [attr.aria-invalid]="emailInvalid"
+          [attr.aria-describedby]="emailInvalid ? 'email-error' : null"
+        />
+        @if (emailInvalid) {
+          <p id="email-error" class="field__error">{{ email.errors()[0]?.message }}</p>
+        }
+      </div>
+
+      @let password = loginForm.password();
+      @let passwordInvalid = password.touched() && password.invalid();
+      <div class="field">
+        <label class="field__label" for="password">Password</label>
+        <div class="field__control">
+          <input
+            id="password"
+            class="field__input field__input--with-action"
+            [type]="passwordVisible() ? 'text' : 'password'"
+            autocomplete="current-password"
+            [formField]="loginForm.password"
+            [attr.aria-invalid]="passwordInvalid"
+            [attr.aria-describedby]="passwordInvalid ? 'password-error' : null"
+          />
+          <button
+            type="button"
+            class="field__action"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-pressed]="passwordVisible()"
+            aria-controls="password"
+          >
+            {{ passwordVisible() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        @if (passwordInvalid) {
+          <p id="password-error" class="field__error">{{ password.errors()[0]?.message }}</p>
+        }
+      </div>
+
+      <button type="submit" class="button" [disabled]="loginForm().submitting()" [attr.aria-busy]="loginForm().submitting()">
+        @if (loginForm().submitting()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Signing in…
+        } @else {
+          Sign in
+        }
+      </button>
+    </form>
+  </section>
+</main>

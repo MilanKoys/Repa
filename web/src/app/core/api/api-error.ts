@@ -1,0 +1,27 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { ApiErrorCode, type ApiErrorResponse } from '@repa/shared';
+
+const MESSAGES: Partial<Record<ApiErrorCode, string>> = {
+  [ApiErrorCode.InvalidCredentials]: 'Incorrect email or password.',
+  [ApiErrorCode.Unauthorized]: 'Your session has expired. Please sign in again.',
+  [ApiErrorCode.Forbidden]: 'You do not have permission to do that.',
+};
+
+/** HttpClient reports network failures (server down, CORS, offline) as status 0. */
+const NETWORK_FAILURE_STATUS = 0;
+
+const NETWORK_ERROR = 'Cannot reach the server. Check your connection and try again.';
+const GENERIC_ERROR = 'Something went wrong. Please try again.';
+
+/** The API error code of a failed request, if the response used the standard error envelope. */
+export function apiErrorCode(error: unknown): ApiErrorCode | undefined {
+  if (!(error instanceof HttpErrorResponse)) return undefined;
+  return (error.error as Partial<ApiErrorResponse> | null)?.error?.code;
+}
+
+/** A message suitable for showing to the user. */
+export function apiErrorMessage(error: unknown): string {
+  if (error instanceof HttpErrorResponse && error.status === NETWORK_FAILURE_STATUS) return NETWORK_ERROR;
+  const code = apiErrorCode(error);
+  return (code && MESSAGES[code]) ?? GENERIC_ERROR;
+}
