@@ -2,5 +2,10 @@
 // Only put code here that runs in BOTH Node and the browser (no fs, no DOM).
 // Relative imports must use the .js extension (NodeNext module resolution).
 
+export * from './enums/user-role.enum.js';
+export * from './enums/api-error-code.enum.js';
+export * from './enums/health-state.enum.js';
 export * from './types/api.js';
+export * from './types/user.js';
+export * from './schemas/user.schema.js';
 export * from './utils/date.js';

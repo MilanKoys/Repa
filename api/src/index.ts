@@ -1,19 +1,11 @@
-import 'dotenv/config';
-import express from 'express';
-import cors from 'cors';
-import { nowIso, type ApiResponse, type HealthStatus } from '@repa/shared';
+import { env } from './config/env.js';
+import { connectDb } from './config/db.js';
+import { UserModel } from './models/user.model.js';
+import { createApp } from './app.js';
 
-const app = express();
-const port = Number(process.env.PORT ?? 3000);
+await connectDb();
+await UserModel.syncIndexes(); // make sure the unique email index exists
 
-app.use(cors());
-app.use(express.json());
-
-app.get('/api/health', (_req, res) => {
-  const body: ApiResponse<HealthStatus> = { data: { status: 'ok', timestamp: nowIso() } };
-  res.json(body);
-});
-
-app.listen(port, () => {
-  console.log(`API listening on http://localhost:${port}`);
+createApp().listen(env.PORT, () => {
+  console.log(`API listening on http://localhost:${env.PORT}`);
 });
