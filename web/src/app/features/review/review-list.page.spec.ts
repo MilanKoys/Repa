@@ -89,6 +89,32 @@ describe('ReviewListPage', () => {
     expect(queryAll(fixture, '[data-testid=review-row]')).toHaveLength(3);
   });
 
+  it('puts submitted weeks in a waiting list above the table, scoped by class', async () => {
+    const waiting = queryAll(fixture, '[data-testid=waiting-week]');
+    expect(waiting).toHaveLength(1);
+    expect(waiting[0]!.textContent).toContain('Ada');
+    expect(waiting[0]!.getAttribute('href')).toBe('/review/w1');
+    expect(text(fixture, '#queue-title')).toBe('1 week is waiting for you');
+    // The status chips filter the table, not the waiting list.
+    await click(fixture, `[data-testid=status-chip-${WeekStatus.Approved}]`);
+    expect(queryAll(fixture, '[data-testid=waiting-week]')).toHaveLength(1);
+    // Class 2 has nothing submitted, so the list gives way to an all-clear line.
+    await select('class-filter', '2');
+    expect(query(fixture, '[data-testid=waiting-queue]')).toBeNull();
+    expect(text(fixture, '[data-testid=queue-clear]')).toContain('Nothing is waiting');
+  });
+
+  it('steps between weeks with the arrows, stopping at the newest week', async () => {
+    expect(query<HTMLButtonElement>(fixture, '[data-testid=week-next]')!.disabled).toBe(true);
+    await click(fixture, '[data-testid=week-prev]');
+    const req = http.expectOne((r) => r.url === ApiPath.ReviewWeeks);
+    expect(req.request.params.get(ApiQueryParam.WeekNumber)).toBe('1');
+    req.flush({ data: { season: TEST_SEASON, weekNumber: 1, weekCount: 2, rows: [] } });
+    await fixture.whenStable();
+    expect(query<HTMLButtonElement>(fixture, '[data-testid=week-prev]')!.disabled).toBe(true);
+    expect(query<HTMLButtonElement>(fixture, '[data-testid=week-next]')!.disabled).toBe(false);
+  });
+
   it('reloads for another week', async () => {
     await select('week-filter', '1');
     const req = http.expectOne((r) => r.url === ApiPath.ReviewWeeks);

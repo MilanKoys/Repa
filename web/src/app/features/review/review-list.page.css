@@ -1,2 +1,84 @@
 .row--idle td { color: var(--color-text-muted); }
 .row--idle .table__name { font-weight: 500; }
+
+/* Filters sit in the header, so the waiting weeks are the first thing below it. */
+.review-header { align-items: flex-end; }
+.review-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+
+/* Week leads: step one week at a time, or jump with the select between the arrows. */
+.week-step {
+  display: inline-flex;
+  align-items: stretch;
+  height: 2.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.week-step__arrow { display: grid; place-items: center; width: 2.75rem; border: 0; background: transparent; color: var(--color-text); cursor: pointer; }
+.week-step__arrow:hover:not(:disabled) { background: var(--color-surface-muted); }
+.week-step__arrow:disabled { color: var(--color-border-strong); cursor: default; }
+.week-step__arrow:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--color-link); }
+.week-step__pick { display: grid; place-items: center; border-inline: 1px solid var(--color-border); }
+.week-step__select {
+  appearance: none;
+  height: 100%;
+  padding: 0 var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+}
+.week-step__select:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--color-link); }
+
+/* Season and class change less often, so they read as quiet text with a caret. */
+.quiet-select__input {
+  appearance: none;
+  height: 2.25rem;
+  padding: 0 1.75rem 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7770' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.5rem center;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.quiet-select__input:hover { background-color: var(--color-surface-muted); color: var(--color-text); }
+.quiet-select__input:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-focus-ring); }
+
+/* The admin's to-do list: submitted weeks on the blackboard, each one tap from its review. */
+.queue {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-6);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-shell);
+  color: var(--color-shell-text);
+}
+.queue__title { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.015em; }
+.queue__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.queue__item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-shell-raised);
+  color: inherit;
+  text-decoration: none;
+}
+.queue__item:hover { outline: 2px solid var(--color-accent); }
+.queue__item:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.queue__name { font-weight: 700; }
+.queue__meta { grid-column: 1; color: var(--color-shell-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.queue__cta { grid-row: 1 / span 2; grid-column: 2; align-self: center; display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-accent); font-size: 0.875rem; font-weight: 800; }
+.queue--clear { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-5); font-weight: 600; }
+
+.review-all { margin: 0; padding: var(--space-4) var(--space-4) 0; font-size: 0.9375rem; font-weight: 700; }

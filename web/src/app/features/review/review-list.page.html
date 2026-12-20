@@ -1,5 +1,5 @@
 <div class="page">
-  <header class="page__header">
+  <header class="page__header review-header">
     <div>
       <h1 class="page__title">Review attendance</h1>
       @if (data(); as data) {
@@ -13,6 +13,45 @@
         <p class="page__subtitle">Check students' weeks and approve or send them back.</p>
       }
     </div>
+    @if (!noActiveSeason()) {
+      <div class="review-filters">
+        <div class="week-step" role="group" aria-label="Week">
+          <button type="button" class="week-step__arrow" (click)="stepWeek(-1)" [disabled]="!canStepWeek(-1)" aria-label="Previous week"
+            data-testid="week-prev">
+            <app-icon [name]="Icon.ArrowLeft" />
+          </button>
+          <label class="week-step__pick">
+            <span class="visually-hidden">Week</span>
+            <select class="week-step__select" (change)="onWeek($event)" data-testid="week-filter" [disabled]="weekOptions().length === 0">
+              @for (week of weekOptions(); track week) {
+                <option [value]="week" [selected]="week === filters.weekNumber()">Week {{ week }}</option>
+              }
+            </select>
+          </label>
+          <button type="button" class="week-step__arrow" (click)="stepWeek(1)" [disabled]="!canStepWeek(1)" aria-label="Next week"
+            data-testid="week-next">
+            <app-icon [name]="Icon.ArrowRight" />
+          </button>
+        </div>
+        <label class="quiet-select">
+          <span class="visually-hidden">Season</span>
+          <select class="quiet-select__input" (change)="onSeason($event)" data-testid="season-filter">
+            @for (season of seasons(); track season.id) {
+              <option [value]="season.id" [selected]="season.id === filters.seasonId()">{{ season.name }}{{ season.active ? ' (active)' : '' }}</option>
+            }
+          </select>
+        </label>
+        <label class="quiet-select">
+          <span class="visually-hidden">Class</span>
+          <select class="quiet-select__input" (change)="onClass($event)" data-testid="class-filter">
+            <option [value]="ALL" [selected]="filters.classNumber() === ALL">All classes</option>
+            @for (classNumber of classes(); track classNumber) {
+              <option [value]="classNumber" [selected]="filters.classNumber() === '' + classNumber">Class {{ classNumber }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    }
   </header>
 
   @if (noActiveSeason()) {
@@ -21,38 +60,49 @@
       <p><strong>No season is active.</strong><br />Start a season so students can record their weeks.</p>
       <a class="button" [routerLink]="seasonsUrl">Go to seasons</a>
     </div>
+  } @else if (loading()) {
+    <div class="panel skeleton" role="status" aria-label="Loading students">
+      @for (line of [1, 2, 3, 4]; track line) {
+        <span class="skeleton__line" [class.skeleton__line--medium]="line % 2 === 0"></span>
+      }
+    </div>
+  } @else if (loadError(); as message) {
+    <div class="panel state">
+      <p class="alert" role="alert">{{ message }}</p>
+      <button type="button" class="button button--secondary" (click)="load()">Try again</button>
+    </div>
+  } @else if (data()?.weekNumber === null) {
+    <div class="panel state" data-testid="season-not-started">
+      {{ data()?.season?.name }} starts on {{ data()?.season?.startDate | date: 'EEEE d MMMM' }}. There's nothing to review yet.
+    </div>
   } @else {
-    <section class="panel">
-      <div class="toolbar">
-        <label class="select select--wide">
-          <span class="select__label">Season</span>
-          <select class="field__input" (change)="onSeason($event)" data-testid="season-filter">
-            @for (season of seasons(); track season.id) {
-              <option [value]="season.id" [selected]="season.id === filters.seasonId()">
-                {{ season.name }}{{ season.active ? ' (active)' : '' }}
-              </option>
-            }
-          </select>
-        </label>
-        <label class="select">
-          <span class="select__label">Week</span>
-          <select class="field__input" (change)="onWeek($event)" data-testid="week-filter" [disabled]="weekOptions().length === 0">
-            @for (week of weekOptions(); track week) {
-              <option [value]="week" [selected]="week === filters.weekNumber()">Week {{ week }}</option>
-            }
-          </select>
-        </label>
-        <label class="select">
-          <span class="select__label">Class</span>
-          <select class="field__input" (change)="onClass($event)" data-testid="class-filter">
-            <option [value]="ALL" [selected]="filters.classNumber() === ALL">All classes</option>
-            @for (classNumber of classes(); track classNumber) {
-              <option [value]="classNumber" [selected]="filters.classNumber() === '' + classNumber">Class {{ classNumber }}</option>
-            }
-          </select>
-        </label>
-      </div>
+    <!-- What needs the admin now: every submitted week, one tap from its review. -->
+    @if (waiting().length) {
+      <section class="queue" aria-labelledby="queue-title" data-testid="waiting-queue">
+        <h2 class="queue__title" id="queue-title">
+          {{ waiting().length }} {{ waiting().length === 1 ? 'week is' : 'weeks are' }} waiting for you
+        </h2>
+        <ul class="queue__list">
+          @for (row of waiting(); track row.student.id) {
+            <li>
+              <a class="queue__item" [routerLink]="openUrl(row)" (click)="rememberWaiting()" data-testid="waiting-week">
+                <span class="queue__name">{{ row.student.firstName }} {{ row.student.lastName }}</span>
+                <span class="queue__meta">Class {{ row.student.class }} · {{ formatMinutes(row.totalMinutes) }}</span>
+                <span class="queue__cta">Review <app-icon [name]="Icon.ArrowRight" /></span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    } @else if ((data()?.rows ?? []).length) {
+      <p class="queue queue--clear" data-testid="queue-clear">
+        <app-icon [name]="Icon.CircleCheck" />
+        Nothing is waiting for review in this week.
+      </p>
+    }
 
+    <section class="panel" aria-labelledby="everyone-title">
+      <h2 class="review-all" id="everyone-title">Everyone this week</h2>
       <div class="chips" role="group" aria-label="Filter by status">
         <button type="button" class="chip" [attr.aria-pressed]="filters.status() === ALL" (click)="setStatus(ALL)" data-testid="status-chip-all">
           All <span class="chip__count">{{ classTotal() }}</span>
@@ -65,22 +115,7 @@
         }
       </div>
 
-      @if (loading()) {
-        <div class="skeleton" role="status" aria-label="Loading students">
-          @for (line of [1, 2, 3, 4]; track line) {
-            <span class="skeleton__line" [class.skeleton__line--medium]="line % 2 === 0"></span>
-          }
-        </div>
-      } @else if (loadError(); as message) {
-        <div class="state">
-          <p class="alert" role="alert">{{ message }}</p>
-          <button type="button" class="button button--secondary" (click)="load()">Try again</button>
-        </div>
-      } @else if (data()?.weekNumber === null) {
-        <div class="state" data-testid="season-not-started">
-          {{ data()?.season?.name }} starts on {{ data()?.season?.startDate | date: 'EEEE d MMMM' }}. There's nothing to review yet.
-        </div>
-      } @else if (rows().length === 0) {
+      @if (rows().length === 0) {
         <div class="state" data-testid="empty">
           <app-icon [name]="Icon.Inbox" />
           @if ((data()?.rows ?? []).length === 0) {

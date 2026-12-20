@@ -79,6 +79,14 @@ export class ReviewListPage implements OnInit {
   });
   protected readonly classTotal = computed(() => this.counts().reduce((sum, entry) => sum + entry.count, 0));
 
+  /** Submitted weeks in the selected class, whatever the status filter: the admin's to-do list. */
+  protected readonly waiting = computed(() => {
+    const classFilter = this.filters.classNumber();
+    return (this.data()?.rows ?? []).filter(
+      (row) => row.id && row.status === WeekStatus.Submitted && (classFilter === ALL || row.student.class === Number(classFilter)),
+    );
+  });
+
   ngOnInit(): void {
     this.seasonsService.list().subscribe({ next: (seasons) => this.seasons.set(seasons), error: () => undefined });
     this.load();
@@ -114,6 +122,20 @@ export class ReviewListPage implements OnInit {
     this.load();
   }
 
+  /** Steps one week back (-1) or forward (+1) within the season's unlocked weeks. */
+  protected stepWeek(delta: number): void {
+    if (!this.canStepWeek(delta)) return;
+    this.filters.weekNumber.set(this.filters.weekNumber()! + delta);
+    this.load();
+  }
+
+  protected canStepWeek(delta: number): boolean {
+    const current = this.filters.weekNumber();
+    if (!current) return false;
+    const next = current + delta;
+    return next >= 1 && next <= (this.data()?.weekCount ?? 0);
+  }
+
   protected onClass(event: Event): void {
     this.filters.classNumber.set((event.target as HTMLSelectElement).value);
   }
@@ -125,6 +147,11 @@ export class ReviewListPage implements OnInit {
 
   protected setStatus(status: string): void {
     this.filters.status.set(this.filters.status() === status ? ALL : status);
+  }
+
+  /** Opening a week from the waiting list steps through the waiting weeks only. */
+  protected rememberWaiting(): void {
+    this.filters.queue.set(this.waiting());
   }
 
   /** Remembers the visible rows so the week page can step to the next one. */
