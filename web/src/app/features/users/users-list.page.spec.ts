@@ -58,7 +58,7 @@ describe('UsersListPage', () => {
 
   it('shows a loading state, then the users', async () => {
     await setup();
-    expect(text(fixture, '[role=status]')).toContain('Loading users');
+    expect(query(fixture, '[role=status]')?.getAttribute('aria-label')).toContain('Loading users');
 
     await loadWith(USERS);
     expect(rowNames()).toEqual(['Grace Hopper', 'Alan Turing', 'Ada Lovelace']);

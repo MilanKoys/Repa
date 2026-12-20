@@ -1,0 +1,90 @@
+<div class="page page--form">
+  <a class="back-link" [routerLink]="listUrl">
+    <app-icon [name]="Icon.ArrowLeft" />
+    Back to seasons
+  </a>
+
+  <header class="page__header">
+    <div>
+      <h1 class="page__title">{{ isEdit() ? 'Edit season' : 'New season' }}</h1>
+      @if (!isEdit()) {
+        <p class="page__subtitle">If no season is active yet, this one becomes active right away.</p>
+      }
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="panel state" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      Loading season…
+    </div>
+  } @else if (loadError(); as message) {
+    <div class="panel state">
+      <p class="alert" role="alert">{{ message }}</p>
+      <a class="button button--secondary" [routerLink]="listUrl">Back to seasons</a>
+    </div>
+  } @else {
+    <form class="panel form" (submit)="onSubmit($event)" novalidate>
+      @if (serverError(); as message) {
+        <div class="alert" role="alert" data-testid="server-error">{{ message }}</div>
+      }
+
+      @let name = seasonForm.name();
+      @let nameInvalid = name.touched() && name.invalid();
+      <div class="field">
+        <label class="field__label" for="name">Name</label>
+        <input id="name" class="field__input" placeholder="2026/27" autocomplete="off" [formField]="seasonForm.name"
+          [attr.aria-invalid]="nameInvalid" [attr.aria-describedby]="nameInvalid ? 'name-error' : null" />
+        @if (nameInvalid) {
+          <p id="name-error" class="field__error">{{ name.errors()[0]?.message }}</p>
+        }
+      </div>
+
+      <div class="form__row">
+        @let start = seasonForm.startDate();
+        @let startInvalid = start.touched() && start.invalid();
+        <div class="field">
+          <label class="field__label" for="startDate">Starts in the week of</label>
+          <input id="startDate" class="field__input" type="date" [formField]="seasonForm.startDate"
+            [attr.aria-invalid]="startInvalid" aria-describedby="startDate-hint" />
+          @if (startInvalid) {
+            <p id="startDate-hint" class="field__error">{{ start.errors()[0]?.message }}</p>
+          } @else if (weekOneMonday(); as monday) {
+            <p id="startDate-hint" class="field__hint" data-testid="week-one">Week 1 starts on {{ monday | date: 'EEEE d MMMM y' }}.</p>
+          } @else {
+            <p id="startDate-hint" class="field__hint">Any day of the first week. Weeks run Monday to Friday.</p>
+          }
+        </div>
+
+        @let end = seasonForm.endDate();
+        @let endInvalid = end.touched() && end.invalid();
+        <div class="field">
+          <label class="field__label" for="endDate">Ends on <span class="optional">(optional)</span></label>
+          <input id="endDate" class="field__input" type="date" [formField]="seasonForm.endDate"
+            [attr.aria-invalid]="endInvalid" aria-describedby="endDate-hint" />
+          @if (endInvalid) {
+            <p id="endDate-hint" class="field__error">{{ end.errors()[0]?.message }}</p>
+          } @else {
+            <p id="endDate-hint" class="field__hint">No weeks open after this date.</p>
+          }
+        </div>
+      </div>
+
+      @if (isEdit()) {
+        <p class="field__hint">The start date can't change once students have recorded attendance in this season.</p>
+      }
+
+      <div class="form__actions">
+        <a class="button button--secondary" [routerLink]="listUrl">Cancel</a>
+        <button type="submit" class="button" [disabled]="seasonForm().submitting()" [attr.aria-busy]="seasonForm().submitting()">
+          @if (seasonForm().submitting()) {
+            <span class="spinner" aria-hidden="true"></span>
+            Saving…
+          } @else {
+            {{ isEdit() ? 'Save changes' : 'Create season' }}
+          }
+        </button>
+      </div>
+    </form>
+  }
+</div>

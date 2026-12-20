@@ -1,0 +1,117 @@
+<div class="page">
+  <a class="back-link" [routerLink]="listUrl">
+    <app-icon [name]="Icon.ArrowLeft" />
+    Back to review
+  </a>
+
+  @if (loading()) {
+    <div class="panel skeleton" role="status" aria-label="Loading week">
+      <span class="skeleton__line skeleton__line--short"></span>
+      <span class="skeleton__line"></span>
+      <span class="skeleton__line skeleton__line--medium"></span>
+      <span class="skeleton__line"></span>
+    </div>
+  } @else if (loadError(); as message) {
+    <div class="panel state">
+      <p class="alert" role="alert">{{ message }}</p>
+      <a class="button button--secondary" [routerLink]="listUrl">Back to review</a>
+    </div>
+  } @else if (week(); as week) {
+    <header class="page__header">
+      <div>
+        <h1 class="page__title">
+          {{ week.student.firstName }} {{ week.student.lastName }}
+          <app-week-status-badge [status]="week.status" />
+        </h1>
+        <p class="page__subtitle">
+          Class {{ week.student.class }} · Week {{ week.weekNumber }}, {{ week.startDate | date: 'd MMM' }} – {{ week.endDate | date: 'd MMM y' }}
+          · {{ week.seasonName }}
+        </p>
+      </div>
+    </header>
+
+    @if (week.review; as review) {
+      @if (week.status === WeekStatus.Returned) {
+        <div class="alert alert--warning alert--with-icon note" data-testid="last-review">
+          <app-icon [name]="Icon.Undo" />
+          <div class="alert__body">
+            <span class="alert__title">Sent back by {{ review.reviewerName }} · {{ review.reviewedAt | date: 'd MMM, HH:mm' }}</span>
+            <p class="alert__quote">{{ review.comment }}</p>
+          </div>
+        </div>
+      } @else if (week.status === WeekStatus.Approved) {
+        <div class="alert alert--success alert--with-icon note" data-testid="last-review">
+          <app-icon [name]="Icon.CircleCheck" />
+          <span>Approved by {{ review.reviewerName }} · {{ review.reviewedAt | date: 'd MMM, HH:mm' }}</span>
+        </div>
+      }
+    }
+
+    @if (actionError(); as message) {
+      <div class="alert note" role="alert" data-testid="action-error">{{ message }}</div>
+    }
+
+    <div class="panel">
+      <app-week-entries [entries]="week.entries" />
+
+      <footer class="week-footer">
+        <span class="week-footer__total">
+          @if (week.submittedAt) {
+            Submitted {{ week.submittedAt | date: 'd MMM, HH:mm' }}
+          } @else {
+            Not submitted yet
+          }
+        </span>
+        <div class="week-footer__actions">
+          @if (canSendBack() && !sendingBack()) {
+            <button type="button" class="button button--secondary" (click)="openSendBack()" [disabled]="approving()" data-testid="send-back">
+              <app-icon [name]="Icon.Undo" />
+              {{ week.status === WeekStatus.Approved ? 'Reopen and send back' : 'Send back' }}
+            </button>
+          }
+          @if (canApprove() && !sendingBack()) {
+            <button type="button" class="button" (click)="approve()" [disabled]="approving()" [attr.aria-busy]="approving()" data-testid="approve">
+              @if (approving()) {
+                <span class="spinner" aria-hidden="true"></span>
+              } @else {
+                <app-icon [name]="Icon.Check" />
+              }
+              Approve
+            </button>
+          }
+          @if (!canApprove() && nextWaiting(); as next) {
+            <button type="button" class="button" (click)="goToNext()" data-testid="next-waiting">
+              Next waiting: {{ next.student.firstName }} {{ next.student.lastName }}
+              <app-icon [name]="Icon.ArrowRight" />
+            </button>
+          }
+        </div>
+      </footer>
+
+      @if (sendingBack()) {
+        @let commentField = commentForm.comment();
+        @let commentInvalid = commentField.touched() && commentField.invalid();
+        <form class="send-back" (submit)="sendBack($event)" novalidate data-testid="send-back-form">
+          <div class="field">
+            <label class="field__label" for="return-comment">What should {{ week.student.firstName }} fix?</label>
+            <textarea id="return-comment" class="field__input" rows="3" [formField]="commentForm.comment"
+              placeholder="e.g. Wednesday is missing, and ETC on Monday should be 90 minutes."
+              [attr.aria-invalid]="commentInvalid" [attr.aria-describedby]="commentInvalid ? 'return-comment-error' : 'return-comment-hint'"></textarea>
+            @if (commentInvalid) {
+              <p id="return-comment-error" class="field__error">{{ commentField.errors()[0]?.message }}</p>
+            } @else {
+              <p id="return-comment-hint" class="field__hint">{{ week.student.firstName }} sees this comment and can edit and resubmit the week.</p>
+            }
+          </div>
+          <div class="send-back__actions">
+            <button type="button" class="button button--secondary" (click)="sendingBack.set(false)">Cancel</button>
+            <button type="submit" class="button" [disabled]="commentForm().submitting()" [attr.aria-busy]="commentForm().submitting()" data-testid="confirm-send-back">
+              <app-icon [name]="Icon.Undo" />
+              Send back to {{ week.student.firstName }}
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+  }
+</div>

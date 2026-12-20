@@ -1,0 +1,93 @@
+<div class="page page--narrow">
+  <header class="page__header">
+    <div>
+      <h1 class="page__title">Seasons</h1>
+      <p class="page__subtitle">Week 1 starts on the Monday a season begins. Students record weeks of the active season.</p>
+    </div>
+    <a class="button" [routerLink]="newUrl">
+      <app-icon [name]="Icon.Plus" />
+      New season
+    </a>
+  </header>
+
+  @if (loading()) {
+    <div class="panel skeleton" role="status" aria-label="Loading seasons">
+      <span class="skeleton__line skeleton__line--medium"></span>
+      <span class="skeleton__line skeleton__line--short"></span>
+    </div>
+  } @else if (loadError(); as message) {
+    <div class="panel state">
+      <p class="alert" role="alert">{{ message }}</p>
+      <button type="button" class="button button--secondary" (click)="load()">Try again</button>
+    </div>
+  } @else if (seasons().length === 0) {
+    <div class="panel state" data-testid="empty">
+      <app-icon [name]="Icon.CalendarRange" />
+      <p><strong>No seasons yet.</strong><br />Create the first one to open attendance for students.</p>
+      <a class="button" [routerLink]="newUrl">Create a season</a>
+    </div>
+  } @else {
+    <ul class="panel seasons">
+      @for (season of seasons(); track season.id) {
+        <li class="season" data-testid="season-row">
+          <div class="season__main">
+            <span class="season__name">
+              {{ season.name }}
+              @if (season.active) {
+                <span class="badge badge--accent">Active</span>
+              }
+            </span>
+            <span class="season__dates">
+              Starts {{ season.startDate | date: 'EEE d MMM y' }}
+              @if (season.endDate) {
+                · ends {{ season.endDate | date: 'd MMM y' }}
+              }
+            </span>
+          </div>
+          <div class="season__actions">
+            @if (!season.active) {
+              <button type="button" class="button button--ghost" (click)="pendingActivate.set(season)" [disabled]="busyId() === season.id">
+                Make active
+              </button>
+            }
+            <a class="button button--ghost" [routerLink]="editUrl(season)">
+              <app-icon [name]="Icon.Edit" />
+              Edit
+              <span class="visually-hidden">{{ season.name }}</span>
+            </a>
+            @if (!season.active) {
+              <button type="button" class="button button--ghost button--danger-text" (click)="pendingDelete.set(season)" [disabled]="busyId() === season.id">
+                <app-icon [name]="Icon.Trash" />
+                Delete
+                <span class="visually-hidden">{{ season.name }}</span>
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+@if (pendingActivate(); as season) {
+  <app-confirm-dialog
+    title="Make this the active season?"
+    [message]="'Students will record weeks of ' + season.name + ' from now on. The current season stays viewable but can no longer be edited.'"
+    confirmLabel="Make active"
+    [danger]="false"
+    [busy]="busyId() === season.id"
+    (confirmed)="confirmActivate()"
+    (cancelled)="closeDialogs()"
+  />
+}
+
+@if (pendingDelete(); as season) {
+  <app-confirm-dialog
+    title="Delete season?"
+    [message]="season.name + ' will be removed. Seasons that already have attendance can\'t be deleted.'"
+    confirmLabel="Delete season"
+    [busy]="busyId() === season.id"
+    (confirmed)="confirmDelete()"
+    (cancelled)="closeDialogs()"
+  />
+}

@@ -10,6 +10,11 @@ const MESSAGES: Partial<Record<ApiErrorCode, string>> = {
   [ApiErrorCode.CannotDeleteSelf]: 'You cannot delete your own account.',
   [ApiErrorCode.CannotRemoveOwnAdminRole]: 'You cannot remove your own admin role.',
   [ApiErrorCode.InvalidResetToken]: 'This reset link is invalid or has expired. Request a new one.',
+  [ApiErrorCode.NoActiveSeason]: 'No season is active yet. An admin needs to start one.',
+  [ApiErrorCode.WeekLocked]: 'This week has been submitted or approved and can no longer be changed.',
+  [ApiErrorCode.WeekNotUnlocked]: 'This week has not started yet.',
+  [ApiErrorCode.InvalidWeekStatus]: 'This week changed in the meantime. Reload to see its current status.',
+  [ApiErrorCode.SeasonInUse]: 'This season is in use and cannot be changed that way.',
 };
 
 /** HttpClient reports network failures (server down, CORS, offline) as status 0. */

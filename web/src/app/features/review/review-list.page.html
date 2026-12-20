@@ -1,0 +1,140 @@
+<div class="page">
+  <header class="page__header">
+    <div>
+      <h1 class="page__title">Review attendance</h1>
+      @if (data(); as data) {
+        <p class="page__subtitle">
+          @if (data.weekNumber) {
+            Week {{ data.weekNumber }} ·
+          }
+          {{ data.season.name }}
+        </p>
+      } @else {
+        <p class="page__subtitle">Check students' weeks and approve or send them back.</p>
+      }
+    </div>
+  </header>
+
+  @if (noActiveSeason()) {
+    <div class="panel state" data-testid="no-season">
+      <app-icon [name]="Icon.CalendarRange" />
+      <p><strong>No season is active.</strong><br />Start a season so students can record their weeks.</p>
+      <a class="button" [routerLink]="seasonsUrl">Go to seasons</a>
+    </div>
+  } @else {
+    <section class="panel">
+      <div class="toolbar">
+        <label class="select select--wide">
+          <span class="select__label">Season</span>
+          <select class="field__input" (change)="onSeason($event)" data-testid="season-filter">
+            @for (season of seasons(); track season.id) {
+              <option [value]="season.id" [selected]="season.id === filters.seasonId()">
+                {{ season.name }}{{ season.active ? ' (active)' : '' }}
+              </option>
+            }
+          </select>
+        </label>
+        <label class="select">
+          <span class="select__label">Week</span>
+          <select class="field__input" (change)="onWeek($event)" data-testid="week-filter" [disabled]="weekOptions().length === 0">
+            @for (week of weekOptions(); track week) {
+              <option [value]="week" [selected]="week === filters.weekNumber()">Week {{ week }}</option>
+            }
+          </select>
+        </label>
+        <label class="select">
+          <span class="select__label">Class</span>
+          <select class="field__input" (change)="onClass($event)" data-testid="class-filter">
+            <option [value]="ALL" [selected]="filters.classNumber() === ALL">All classes</option>
+            @for (classNumber of classes(); track classNumber) {
+              <option [value]="classNumber" [selected]="filters.classNumber() === '' + classNumber">Class {{ classNumber }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <div class="chips" role="group" aria-label="Filter by status">
+        <button type="button" class="chip" [attr.aria-pressed]="filters.status() === ALL" (click)="setStatus(ALL)" data-testid="status-chip-all">
+          All <span class="chip__count">{{ classTotal() }}</span>
+        </button>
+        @for (entry of counts(); track entry.status) {
+          <button type="button" class="chip" [attr.aria-pressed]="filters.status() === entry.status" (click)="setStatus(entry.status)"
+            [attr.data-testid]="'status-chip-' + entry.status">
+            {{ entry.label }} <span class="chip__count">{{ entry.count }}</span>
+          </button>
+        }
+      </div>
+
+      @if (loading()) {
+        <div class="skeleton" role="status" aria-label="Loading students">
+          @for (line of [1, 2, 3, 4]; track line) {
+            <span class="skeleton__line" [class.skeleton__line--medium]="line % 2 === 0"></span>
+          }
+        </div>
+      } @else if (loadError(); as message) {
+        <div class="state">
+          <p class="alert" role="alert">{{ message }}</p>
+          <button type="button" class="button button--secondary" (click)="load()">Try again</button>
+        </div>
+      } @else if (data()?.weekNumber === null) {
+        <div class="state" data-testid="season-not-started">
+          {{ data()?.season?.name }} starts on {{ data()?.season?.startDate | date: 'EEEE d MMMM' }}. There's nothing to review yet.
+        </div>
+      } @else if (rows().length === 0) {
+        <div class="state" data-testid="empty">
+          <app-icon [name]="Icon.Inbox" />
+          @if ((data()?.rows ?? []).length === 0) {
+            <p><strong>There are no students yet.</strong><br />Add users with the User role to see their weeks here.</p>
+          } @else {
+            <p>No students match these filters.</p>
+            <button type="button" class="button button--secondary" (click)="clearFilters()">Clear filters</button>
+          }
+        </div>
+      } @else {
+        <table class="table table--stack">
+          <thead>
+            <tr>
+              <th scope="col">Student</th>
+              <th scope="col" class="table__num">Class</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="table__num">Time</th>
+              <th scope="col">Submitted</th>
+              <th scope="col"><span class="visually-hidden">Open</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.student.id) {
+              <tr data-testid="review-row" [class.table__row--link]="row.id" [class.row--idle]="!row.id">
+                <td class="table__name">
+                  @if (row.id) {
+                    <a class="table__link" [routerLink]="openUrl(row)" (click)="rememberQueue()">{{ row.student.firstName }} {{ row.student.lastName }}</a>
+                  } @else {
+                    {{ row.student.firstName }} {{ row.student.lastName }}
+                  }
+                </td>
+                <td class="table__num table__wide-only">{{ row.student.class }}</td>
+                <td class="table__lead"><app-week-status-badge [status]="row.status" /></td>
+                <td class="table__num table__muted table__wide-only">{{ row.entryCount ? formatMinutes(row.totalMinutes) : '—' }}</td>
+                <td class="table__muted table__wide-only">{{ row.submittedAt ? (row.submittedAt | date: 'd MMM, HH:mm') : '—' }}</td>
+                <td class="table__summary">
+                  Class {{ row.student.class }}
+                  @if (row.entryCount) {
+                    · {{ formatMinutes(row.totalMinutes) }}
+                  }
+                  @if (row.submittedAt) {
+                    · submitted {{ row.submittedAt | date: 'd MMM, HH:mm' }}
+                  }
+                </td>
+                <td class="table__chevron">
+                  @if (row.id) {
+                    <app-icon [name]="Icon.ChevronRight" />
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  }
+</div>

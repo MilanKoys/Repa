@@ -1,0 +1,65 @@
+<div class="page page--narrow">
+  <header class="page__header">
+    <div>
+      <h1 class="page__title">Attendance</h1>
+      @if (data(); as data) {
+        <p class="page__subtitle">{{ data.season.name }} · started {{ data.season.startDate | date: 'd MMM y' }}</p>
+      } @else {
+        <p class="page__subtitle">Record what you attended each week.</p>
+      }
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="panel skeleton" role="status" aria-label="Loading weeks">
+      @for (line of [1, 2, 3]; track line) {
+        <span class="skeleton__line" [class.skeleton__line--medium]="line === 2"></span>
+      }
+    </div>
+  } @else if (noActiveSeason()) {
+    <div class="panel state" data-testid="no-season">
+      <app-icon [name]="Icon.CalendarRange" />
+      <p><strong>No season has started yet.</strong><br />Weeks appear here once an admin starts a season.</p>
+    </div>
+  } @else if (loadError(); as message) {
+    <div class="panel state">
+      <p class="alert" role="alert">{{ message }}</p>
+      <button type="button" class="button button--secondary" (click)="load()">Try again</button>
+    </div>
+  } @else if (data(); as data) {
+    @if (data.weeks.length === 0) {
+      <div class="panel state" data-testid="not-started">
+        <app-icon [name]="Icon.Calendar" />
+        <p>
+          <strong>{{ data.season.name }} starts on {{ data.season.startDate | date: 'EEEE d MMMM' }}.</strong><br />
+          The first week opens that day.
+        </p>
+      </div>
+    } @else {
+      <ol class="panel weeks" aria-label="Weeks">
+        @for (week of data.weeks; track week.weekNumber; let first = $first) {
+          <li>
+            <a class="week" [routerLink]="weekUrl(week)" data-testid="week">
+              <span class="week__main">
+                <span class="week__title">
+                  Week {{ week.weekNumber }}
+                  @if (first) {
+                    <span class="badge">This week</span>
+                  }
+                </span>
+                <span class="week__dates">{{ week.startDate | date: 'd MMM' }} – {{ week.endDate | date: 'd MMM' }}</span>
+              </span>
+              <span class="week__meta">
+                @if (week.entryCount) {
+                  {{ week.entryCount }} {{ week.entryCount === 1 ? 'entry' : 'entries' }} · {{ formatMinutes(week.totalMinutes) }}
+                }
+              </span>
+              <app-week-status-badge [status]="week.status" />
+              <app-icon class="week__chevron" [name]="Icon.ChevronRight" />
+            </a>
+          </li>
+        }
+      </ol>
+    }
+  }
+</div>

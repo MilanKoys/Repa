@@ -26,17 +26,17 @@ describe('ShellComponent', () => {
 
   beforeEach(() => localStorage.clear());
 
-  it('shows only general menu items to regular users', async () => {
+  it('shows students their attendance and no admin items', async () => {
     storeSession();
     await setup();
-    expect(navLabels()).toEqual(['Home']);
+    expect(navLabels()).toEqual(['Home', 'Attendance']);
   });
 
-  it('shows the Users item to admins', async () => {
+  it('shows the admin items to admins', async () => {
     storeSession({ user: TEST_ADMIN });
     await setup();
-    expect(navLabels()).toEqual(['Home', 'Users']);
-    const usersLink = queryAll<HTMLAnchorElement>(fixture, '.nav-link')[1]!;
+    expect(navLabels()).toEqual(['Home', 'Review', 'Seasons', 'Users']);
+    const usersLink = queryAll<HTMLAnchorElement>(fixture, '.nav-link')[3]!;
     expect(usersLink.getAttribute('href')).toBe(routeUrl(AppRoute.Users));
   });
 

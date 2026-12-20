@@ -39,6 +39,62 @@ export const routes: Routes = [
         loadComponent: () => import('./features/home/home.page').then((m) => m.HomePage),
       },
       {
+        path: AppRoute.Attendance,
+        canActivate: [roleGuard(UserRole.User)],
+        children: [
+          {
+            path: AppRoute.Home,
+            pathMatch: 'full',
+            title: `Attendance${TITLE_SUFFIX}`,
+            loadComponent: () => import('./features/attendance/attendance-weeks.page').then((m) => m.AttendanceWeeksPage),
+          },
+          {
+            path: `:${RouteParam.WeekNumber}`,
+            title: `Week${TITLE_SUFFIX}`,
+            loadComponent: () => import('./features/attendance/attendance-week.page').then((m) => m.AttendanceWeekPage),
+          },
+        ],
+      },
+      {
+        path: AppRoute.Review,
+        canActivate: [roleGuard(UserRole.Admin)],
+        children: [
+          {
+            path: AppRoute.Home,
+            pathMatch: 'full',
+            title: `Review${TITLE_SUFFIX}`,
+            loadComponent: () => import('./features/review/review-list.page').then((m) => m.ReviewListPage),
+          },
+          {
+            path: `:${RouteParam.Id}`,
+            title: `Review week${TITLE_SUFFIX}`,
+            loadComponent: () => import('./features/review/review-week.page').then((m) => m.ReviewWeekPage),
+          },
+        ],
+      },
+      {
+        path: AppRoute.Seasons,
+        canActivate: [roleGuard(UserRole.Admin)],
+        children: [
+          {
+            path: AppRoute.Home,
+            pathMatch: 'full',
+            title: `Seasons${TITLE_SUFFIX}`,
+            loadComponent: () => import('./features/seasons/seasons-list.page').then((m) => m.SeasonsListPage),
+          },
+          {
+            path: AppRoute.New,
+            title: `New season${TITLE_SUFFIX}`,
+            loadComponent: () => import('./features/seasons/season-form.page').then((m) => m.SeasonFormPage),
+          },
+          {
+            path: `:${RouteParam.Id}`,
+            title: `Edit season${TITLE_SUFFIX}`,
+            loadComponent: () => import('./features/seasons/season-form.page').then((m) => m.SeasonFormPage),
+          },
+        ],
+      },
+      {
         path: AppRoute.Users,
         canActivate: [roleGuard(UserRole.Admin)],
         children: [

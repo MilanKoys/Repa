@@ -7,12 +7,16 @@ export enum AppRoute {
   ForgotPassword = 'forgot-password',
   ResetPassword = WebRoute.ResetPassword,
   Users = 'users',
+  Attendance = 'attendance',
+  Review = 'review',
+  Seasons = 'seasons',
   New = 'new',
 }
 
 /** Names of `:param` route parameters. */
 export enum RouteParam {
   Id = 'id',
+  WeekNumber = 'weekNumber',
 }
 
 export enum AppQueryParam {

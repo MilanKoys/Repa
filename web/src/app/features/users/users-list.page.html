@@ -40,9 +40,10 @@
     </div>
 
     @if (loading()) {
-      <div class="state" role="status">
-        <span class="spinner" aria-hidden="true"></span>
-        Loading users…
+      <div class="skeleton" role="status" aria-label="Loading users">
+        @for (line of [1, 2, 3, 4]; track line) {
+          <span class="skeleton__line" [class.skeleton__line--medium]="line % 2 === 0"></span>
+        }
       </div>
     } @else if (loadError(); as message) {
       <div class="state">
@@ -51,15 +52,16 @@
       </div>
     } @else if (filteredUsers().length === 0) {
       <div class="state" data-testid="empty">
+        <app-icon [name]="Icon.Users" />
         @if (users().length === 0) {
-          No users yet.
+          <p>No users yet.</p>
         } @else {
-          No users match your filters.
+          <p>No users match your filters.</p>
         }
       </div>
     } @else {
       <div class="table-wrap">
-        <table class="table">
+        <table class="table table--stack">
           <thead>
             <tr>
               <th scope="col">Name</th>
@@ -79,16 +81,17 @@
                     <span class="badge">You</span>
                   }
                 </td>
-                <td class="table__muted">{{ user.email }}</td>
-                <td class="table__num">{{ user.class }}</td>
-                <td>
+                <td class="table__muted table__wide-only">{{ user.email }}</td>
+                <td class="table__num table__wide-only">{{ user.class }}</td>
+                <td class="table__lead">
                   <span class="roles">
                     @for (role of user.roles; track role) {
                       <span class="badge" [class.badge--accent]="role === AdminRole">{{ role }}</span>
                     }
                   </span>
                 </td>
-                <td class="table__muted">{{ user.createdAt | date: 'mediumDate' }}</td>
+                <td class="table__muted table__wide-only">{{ user.createdAt | date: 'd MMM y' }}</td>
+                <td class="table__summary">{{ user.email }} · Class {{ user.class }}</td>
                 <td class="table__actions">
                   <a class="button button--ghost" [routerLink]="editUrl(user)">
                     <app-icon [name]="Icon.Edit" />

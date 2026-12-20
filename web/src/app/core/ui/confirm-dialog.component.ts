@@ -30,7 +30,7 @@ import {
         <button #cancelButton type="button" class="button button--secondary" [disabled]="busy()" (click)="cancelled.emit()">
           Cancel
         </button>
-        <button type="button" class="button button--danger" data-testid="confirm" [disabled]="busy()" [attr.aria-busy]="busy()" (click)="confirmed.emit()">
+        <button type="button" class="button" [class.button--danger]="danger()" data-testid="confirm" [disabled]="busy()" [attr.aria-busy]="busy()" (click)="confirmed.emit()">
           @if (busy()) {
             <span class="spinner" aria-hidden="true"></span>
           }
@@ -58,6 +58,8 @@ export class ConfirmDialogComponent {
   readonly message = input.required<string>();
   readonly confirmLabel = input('Confirm');
   readonly busy = input(false);
+  /** Red confirm button for destructive actions. */
+  readonly danger = input(true);
 
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();

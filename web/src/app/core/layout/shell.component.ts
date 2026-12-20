@@ -5,7 +5,7 @@ import { filter } from 'rxjs';
 import { AppRoute, routeUrl } from '../app-route';
 import { AuthService } from '../auth/auth.service';
 import { Icon, IconComponent } from '../ui/icon.component';
-import { ToastService } from '../ui/toast.service';
+import { ToastKind, ToastService } from '../ui/toast.service';
 import { NAV_ITEMS, canSee } from './nav-items';
 
 @Component({
@@ -18,6 +18,7 @@ import { NAV_ITEMS, canSee } from './nav-items';
 export class ShellComponent {
   protected readonly auth = inject(AuthService);
   protected readonly toasts = inject(ToastService);
+  protected readonly ToastKind = ToastKind;
   protected readonly Icon = Icon;
   protected readonly routeUrl = routeUrl;
   protected readonly homeRoute = AppRoute.Home;

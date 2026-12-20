@@ -1,0 +1,114 @@
+.state { padding: var(--space-8); }
+.status-note { margin-bottom: var(--space-4); }
+.status-note__hint { font-size: 0.875rem; }
+
+.editor { display: grid; gap: var(--space-5); padding: var(--space-5) var(--space-5) 0; overflow: clip; }
+
+/* ---------- The week so far: one band, the total, time per class ---------- */
+.editor__summary { display: grid; gap: var(--space-3); }
+.editor__band { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); }
+.editor__total { display: grid; justify-items: end; margin: 0; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.editor__total strong { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+.editor__total span { color: var(--color-text-muted); font-size: 0.875rem; }
+
+/* ---------- Entry fields: shared by the composer and an entry being edited ---------- */
+.entry-fields {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) 6.5rem;
+  grid-template-areas:
+    'subject description minutes'
+    'quick   quick       actions';
+  align-items: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.entry-fields__subject { grid-area: subject; }
+.entry-fields__description { grid-area: description; }
+.entry-fields__minutes { grid-area: minutes; }
+.entry-fields__quick { grid-area: quick; align-self: center; padding: 0; border: 0; }
+.entry-fields .field { gap: var(--space-1); }
+.entry-fields__subject .field__input { font-weight: 800; letter-spacing: 0.02em; }
+/* Suggestions still open while typing; the browser's arrow only adds noise. */
+.entry-fields__subject .field__input::-webkit-calendar-picker-indicator { display: none !important; }
+.entry-fields textarea.field__input { height: auto; min-height: 2.75rem; resize: vertical; }
+
+/* An entry opened for editing: its class tile stays, the fields sit beside it. */
+.entry-edit {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+  border: 2px solid var(--subject, var(--color-border-strong));
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+.entry-edit__code {
+  display: grid;
+  place-items: start center;
+  padding: var(--space-4) var(--space-2);
+  background: var(--subject, var(--color-surface-muted));
+  color: var(--subject-ink);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.entry-edit .entry-fields { padding: var(--space-4); }
+.entry-edit__actions, .composer__actions { grid-area: actions; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); }
+.entry-edit__actions .entry__remove { margin-right: auto; }
+
+/* ---------- The composer: the next line of the week ---------- */
+.composer {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  transition: border-color 160ms;
+}
+.composer:focus-within { border-style: solid; border-color: var(--subject, var(--color-link)); }
+.composer__title { margin: 0; font-size: 1rem; font-weight: 800; }
+.composer .field__input { background: var(--color-surface); }
+
+/* ---------- Footer: saved state and the week's actions ---------- */
+.editor__footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin: 0 calc(-1 * var(--space-5));
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  backdrop-filter: blur(8px);
+}
+.editor__summary-line { margin: 0; color: var(--color-text-muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.editor__summary-line strong { color: var(--color-text); font-weight: 800; }
+.editor__unsaved { color: var(--color-warning); font-weight: 600; }
+.editor__actions { display: flex; gap: var(--space-3); }
+
+@media (max-width: 36rem) {
+  .editor { gap: var(--space-4); padding: var(--space-4) var(--space-4) 0; }
+  .editor__band { grid-template-columns: 1fr; gap: var(--space-2); }
+  .editor__total { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: var(--space-2); }
+  .entry-fields {
+    grid-template-columns: minmax(0, 1fr) 6rem;
+    grid-template-areas:
+      'subject     minutes'
+      'quick       quick'
+      'description description'
+      'actions     actions';
+  }
+  .entry-edit { grid-template-columns: 1fr; }
+  .entry-edit__code { place-items: center start; padding: var(--space-2) var(--space-4); }
+  .entry-edit .entry-fields, .composer { padding: var(--space-3); }
+  .composer__actions .button--dark { flex: 1; }
+  .editor__footer { margin: 0 calc(-1 * var(--space-4)); padding: var(--space-3) var(--space-4); }
+  .editor__actions { width: 100%; }
+  .editor__actions .button { flex: 1; }
+}

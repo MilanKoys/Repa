@@ -1,0 +1,251 @@
+<div class="page page--narrow">
+  <a class="back-link" [routerLink]="weeksUrl">
+    <app-icon [name]="Icon.ArrowLeft" />
+    All weeks
+  </a>
+
+  @if (loading()) {
+    <div class="panel skeleton" role="status" aria-label="Loading week">
+      <span class="skeleton__line skeleton__line--short"></span>
+      <span class="skeleton__line"></span>
+      <span class="skeleton__line skeleton__line--medium"></span>
+    </div>
+  } @else if (loadError(); as message) {
+    <div class="panel state">
+      <p class="alert" role="alert">{{ message }}</p>
+      <a class="button button--secondary" [routerLink]="weeksUrl">Back to weeks</a>
+    </div>
+  } @else if (week(); as week) {
+    <header class="page__header">
+      <div>
+        <h1 class="page__title">
+          Week {{ week.weekNumber }}
+          <app-week-status-badge [status]="week.status" />
+        </h1>
+        <p class="page__subtitle">{{ week.startDate | date: 'EEEE d MMM' }} – {{ week.endDate | date: 'EEEE d MMM y' }}</p>
+      </div>
+    </header>
+
+    @switch (week.status) {
+      @case (WeekStatus.Returned) {
+        <div class="alert alert--warning alert--with-icon status-note" role="status" data-testid="returned-note">
+          <app-icon [name]="Icon.Undo" />
+          <div class="alert__body">
+            <span class="alert__title">
+              Sent back for changes@if (week.review; as review) { by {{ review.reviewerName }}}
+            </span>
+            @if (week.review?.comment; as comment) {
+              <p class="alert__quote">{{ comment }}</p>
+            }
+            <span class="status-note__hint">Fix the entries below, then submit the week again.</span>
+          </div>
+        </div>
+      }
+      @case (WeekStatus.Submitted) {
+        <div class="alert alert--info alert--with-icon status-note" role="status">
+          <app-icon [name]="Icon.Clock" />
+          <span>Submitted {{ week.submittedAt | date: 'd MMM, HH:mm' }}. Waiting for an admin to review it.</span>
+        </div>
+      }
+      @case (WeekStatus.Approved) {
+        <div class="alert alert--success alert--with-icon status-note" role="status">
+          <app-icon [name]="Icon.Lock" />
+          <span>Approved{{ week.review ? ' by ' + week.review.reviewerName : '' }}. This week is locked.</span>
+        </div>
+      }
+    }
+
+    @if (serverError(); as message) {
+      <div class="alert status-note" role="alert" data-testid="server-error">{{ message }}</div>
+    }
+
+    @if (week.editable) {
+      <form class="panel editor" (submit)="save($event)" novalidate>
+        <section class="editor__summary" aria-label="This week so far">
+          <div class="editor__band">
+            <app-week-band [entries]="model().entries" />
+            <p class="editor__total" data-testid="week-total">
+              <strong>{{ formatMinutes(totalMinutes()) }}</strong>
+              <span>{{ entryCount() }} {{ entryCount() === 1 ? 'entry' : 'entries' }}</span>
+            </p>
+          </div>
+          <app-subject-totals [entries]="model().entries" />
+        </section>
+
+        @if (entryCount()) {
+          <ol class="entries editor__entries" aria-label="Entries">
+            @for (entry of weekForm.entries; track $index; let i = $index) {
+              @let value = entry().value();
+              <li>
+                @if (openIndex() === i) {
+                  @let subject = entry.subject();
+                  @let description = entry.description();
+                  @let minutes = entry.minutes();
+                  <div class="entry-edit" [class]="'entry-edit ' + subjectClass(value.subject)" role="group"
+                    [attr.aria-label]="'Edit entry ' + (i + 1)" data-testid="entry-editor">
+                    <span class="entry-edit__code" aria-hidden="true">{{ value.subject || '?' }}</span>
+                    <div class="entry-fields">
+                      <div class="field entry-fields__subject">
+                        <label class="field__label" [for]="'subject-' + i">Class</label>
+                        <input class="field__input" [id]="'subject-' + i" list="subject-options" autocomplete="off" spellcheck="false"
+                          [formField]="entry.subject" [attr.aria-invalid]="subject.touched() && subject.invalid()"
+                          [attr.aria-describedby]="subject.touched() && subject.invalid() ? 'subject-error-' + i : null" />
+                        @if (subject.touched() && subject.invalid()) {
+                          <p class="field__error" [id]="'subject-error-' + i">{{ subject.errors()[0]?.message }}</p>
+                        }
+                      </div>
+                      <div class="field entry-fields__minutes">
+                        <label class="field__label" [for]="'minutes-' + i">Minutes</label>
+                        <input class="field__input" type="number" inputmode="numeric" step="1" [id]="'minutes-' + i"
+                          [formField]="entry.minutes" [attr.aria-invalid]="minutes.touched() && minutes.invalid()"
+                          [attr.aria-describedby]="minutes.touched() && minutes.invalid() ? 'minutes-error-' + i : null" />
+                        @if (minutes.touched() && minutes.invalid()) {
+                          <p class="field__error" [id]="'minutes-error-' + i">{{ minutes.errors()[0]?.message }}</p>
+                        }
+                      </div>
+                      <div class="chips entry-fields__quick" role="group" [attr.aria-label]="'Quick duration for entry ' + (i + 1)">
+                        @for (quick of QUICK_MINUTES; track quick) {
+                          <button type="button" class="chip" [attr.aria-pressed]="value.minutes === quick" (click)="setEntryMinutes(i, quick)">
+                            {{ formatMinutes(quick) }}
+                          </button>
+                        }
+                      </div>
+                      <div class="field entry-fields__description">
+                        <label class="field__label" [for]="'description-' + i">What you did</label>
+                        <textarea class="field__input" rows="2" [id]="'description-' + i"
+                          [formField]="entry.description" [attr.aria-invalid]="description.touched() && description.invalid()"
+                          [attr.aria-describedby]="description.touched() && description.invalid() ? 'description-error-' + i : null"></textarea>
+                        @if (description.touched() && description.invalid()) {
+                          <p class="field__error" [id]="'description-error-' + i">{{ description.errors()[0]?.message }}</p>
+                        }
+                      </div>
+                      <div class="entry-edit__actions">
+                        <button type="button" class="button button--ghost button--danger-text entry__remove" (click)="removeEntry(i)">
+                          <app-icon [name]="Icon.Trash" />
+                          Remove
+                        </button>
+                        <button type="button" class="button button--secondary button--small" (click)="closeEntry(i)" data-testid="entry-done">
+                          Done
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                } @else {
+                  <button type="button" class="entry-row" [class]="'entry-row ' + subjectClass(value.subject)" [id]="'entry-' + i"
+                    [class.entry-row--invalid]="entry().touched() && entry().invalid()" (click)="openEntry(i)" data-testid="entry-block">
+                    <span class="entry-row__code">{{ value.subject }}</span>
+                    <span class="entry-row__text">
+                      {{ value.description }}
+                      @if (entry().touched() && entry().invalid()) {
+                        <span class="entry-row__fix"><app-icon [name]="Icon.CircleAlert" /> Needs fixing</span>
+                      }
+                    </span>
+                    <span class="entry-row__minutes">{{ value.minutes ? formatMinutes(value.minutes) : '' }}</span>
+                    <span class="visually-hidden">Edit entry {{ i + 1 }}</span>
+                  </button>
+                }
+              </li>
+            }
+          </ol>
+        }
+
+        @let newSubject = draftForm.subject();
+        @let newDescription = draftForm.description();
+        @let newMinutes = draftForm.minutes();
+        <section class="composer" [class]="'composer ' + subjectClass(draft().subject)" aria-labelledby="composer-title" data-testid="composer">
+          <h2 class="composer__title" id="composer-title">
+            @if (entryCount()) { Add another entry } @else { Add your first entry }
+          </h2>
+          <div class="entry-fields">
+            <div class="field entry-fields__subject">
+              <label class="field__label" for="new-subject">Class</label>
+              <input class="field__input" id="new-subject" placeholder="ETC" list="subject-options" autocomplete="off" spellcheck="false"
+                [formField]="draftForm.subject" (keydown.enter)="addDraft($event)"
+                [attr.aria-invalid]="newSubject.touched() && newSubject.invalid()"
+                [attr.aria-describedby]="newSubject.touched() && newSubject.invalid() ? 'new-subject-error' : null" />
+              @if (newSubject.touched() && newSubject.invalid()) {
+                <p class="field__error" id="new-subject-error">{{ newSubject.errors()[0]?.message }}</p>
+              }
+            </div>
+            <div class="field entry-fields__minutes">
+              <label class="field__label" for="new-minutes">Minutes</label>
+              <input class="field__input" type="number" inputmode="numeric" step="1" placeholder="45" id="new-minutes"
+                [formField]="draftForm.minutes" (keydown.enter)="addDraft($event)"
+                [attr.aria-invalid]="newMinutes.touched() && newMinutes.invalid()"
+                [attr.aria-describedby]="newMinutes.touched() && newMinutes.invalid() ? 'new-minutes-error' : null" />
+              @if (newMinutes.touched() && newMinutes.invalid()) {
+                <p class="field__error" id="new-minutes-error">{{ newMinutes.errors()[0]?.message }}</p>
+              }
+            </div>
+            <div class="chips entry-fields__quick" role="group" aria-label="Quick duration">
+              @for (quick of QUICK_MINUTES; track quick) {
+                <button type="button" class="chip" [attr.aria-pressed]="draft().minutes === quick" (click)="setDraftMinutes(quick)" data-testid="quick-minutes">
+                  {{ formatMinutes(quick) }}
+                </button>
+              }
+            </div>
+            <div class="field entry-fields__description">
+              <label class="field__label" for="new-description">What you did</label>
+              <input class="field__input" id="new-description" placeholder="Soldering practice, measuring with a multimeter"
+                [formField]="draftForm.description" (keydown.enter)="addDraft($event)"
+                [attr.aria-invalid]="newDescription.touched() && newDescription.invalid()"
+                [attr.aria-describedby]="newDescription.touched() && newDescription.invalid() ? 'new-description-error' : null" />
+              @if (newDescription.touched() && newDescription.invalid()) {
+                <p class="field__error" id="new-description-error">{{ newDescription.errors()[0]?.message }}</p>
+              }
+            </div>
+            <div class="composer__actions">
+              @if (draftHasContent()) {
+                <button type="button" class="button button--ghost" (click)="clearDraft()">Clear</button>
+              }
+              <button type="button" class="button button--dark" (click)="addDraft()" data-testid="add-entry">
+                <app-icon [name]="Icon.Plus" />
+                Add entry
+              </button>
+            </div>
+          </div>
+        </section>
+        <datalist id="subject-options">
+          @for (option of subjectOptions(); track option) {
+            <option [value]="option"></option>
+          }
+        </datalist>
+
+        <footer class="editor__footer">
+          <p class="editor__summary-line" aria-live="polite">
+            <strong>{{ formatMinutes(totalMinutes()) }}</strong>
+            in {{ entryCount() }} {{ entryCount() === 1 ? 'entry' : 'entries' }}
+            @if (hasUnsavedChanges()) {
+              <span class="editor__unsaved" data-testid="unsaved">· Unsaved changes</span>
+            }
+          </p>
+          <div class="editor__actions">
+            <button type="submit" class="button button--secondary" [disabled]="weekForm().submitting() || submitting()" data-testid="save">
+              Save draft
+            </button>
+            <button type="button" class="button" [disabled]="weekForm().submitting() || submitting()" (click)="requestSubmit()" data-testid="submit">
+              <app-icon [name]="Icon.Send" />
+              Submit for review
+            </button>
+          </div>
+        </footer>
+      </form>
+    } @else {
+      <div class="panel">
+        <app-week-entries [entries]="week.entries" />
+      </div>
+    }
+  }
+</div>
+
+@if (confirmingSubmit()) {
+  <app-confirm-dialog
+    title="Submit this week?"
+    [message]="'You are submitting ' + entryCount() + (entryCount() === 1 ? ' entry' : ' entries') + ' (' + formatMinutes(totalMinutes()) + '). You can\'t change them unless an admin sends the week back.'"
+    confirmLabel="Submit week"
+    [danger]="false"
+    [busy]="submitting()"
+    (confirmed)="confirmSubmit()"
+    (cancelled)="confirmingSubmit.set(false)"
+  />
+}

@@ -1,25 +1,139 @@
 @if (auth.user(); as user) {
-  <div class="page">
+  <div class="page page--narrow">
     <header class="page__header">
       <div>
-        <h1 class="page__title">Welcome, {{ user.firstName }}</h1>
-        <p class="page__subtitle">Signed in as {{ user.email }}</p>
+        <h1 class="page__title">Hello, {{ user.firstName }}</h1>
+        <p class="page__subtitle">
+          @if (isStudent()) {
+            Class {{ user.class }} ·
+          }
+          {{ user.email }}
+        </p>
       </div>
     </header>
 
-    <dl class="panel summary">
-      <div class="summary__item">
-        <dt>Class</dt>
-        <dd>{{ user.class }}</dd>
-      </div>
-      <div class="summary__item">
-        <dt>Roles</dt>
-        <dd class="summary__roles">
-          @for (role of user.roles; track role) {
-            <span class="badge badge--accent">{{ role }}</span>
+    @if (isStudent()) {
+      <section class="block" aria-labelledby="student-heading">
+        <h2 class="visually-hidden" id="student-heading">Your attendance</h2>
+
+        @if (weeksLoading()) {
+          <div class="panel skeleton" role="status" aria-label="Loading your weeks">
+            <span class="skeleton__line skeleton__line--short"></span>
+            <span class="skeleton__line skeleton__line--medium"></span>
+            <span class="skeleton__line"></span>
+          </div>
+        } @else if (noActiveSeason()) {
+          <div class="panel state" data-testid="no-season">
+            <app-icon [name]="Icon.CalendarRange" />
+            <p><strong>No season has started yet.</strong><br />Your weeks appear here once an admin starts a season.</p>
+          </div>
+        } @else if (weeks(); as data) {
+          @if (currentWeek(); as week) {
+            <article class="panel current" [class]="'panel current current--' + week.status" data-testid="current-week">
+              <div class="current__main">
+                <h3 class="current__title">
+                  This week: week {{ week.weekNumber }}
+                  <app-week-status-badge [status]="week.status" />
+                </h3>
+                <p class="current__dates">{{ week.startDate | date: 'EEEE d MMM' }} – {{ week.endDate | date: 'EEEE d MMM' }} · {{ data.season.name }}</p>
+                <p class="current__meta">
+                  @if (week.entryCount) {
+                    {{ week.entryCount }} {{ week.entryCount === 1 ? 'entry' : 'entries' }} · {{ formatMinutes(week.totalMinutes) }}
+                  } @else {
+                    Nothing recorded yet.
+                  }
+                </p>
+                @if (currentDetail(); as detail) {
+                  <app-week-band class="current__band" [entries]="detail.entries" [size]="WeekBandSize.Small" />
+                }
+              </div>
+              <a class="button" [class.button--secondary]="week.status === WeekStatus.Submitted || week.status === WeekStatus.Approved"
+                [routerLink]="weekUrl(week)" data-testid="current-week-action">
+                {{ nextStep(week) }}
+                <app-icon [name]="Icon.ArrowRight" />
+              </a>
+            </article>
+
+            @if (openWeeks().length) {
+              <div class="panel open-weeks">
+                <h3 class="open-weeks__title">Earlier weeks to finish</h3>
+                <ul class="open-weeks__list">
+                  @for (open of openWeeks(); track open.weekNumber) {
+                    <li>
+                      <a class="open-week" [routerLink]="weekUrl(open)" data-testid="open-week">
+                        <span class="open-week__name">Week {{ open.weekNumber }}</span>
+                        <span class="open-week__dates">{{ open.startDate | date: 'd MMM' }} – {{ open.endDate | date: 'd MMM' }}</span>
+                        <app-week-status-badge [status]="open.status" />
+                        <app-icon class="open-week__chevron" [name]="Icon.ChevronRight" />
+                      </a>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          } @else {
+            <div class="panel state" data-testid="not-started">
+              <app-icon [name]="Icon.Calendar" />
+              <p><strong>{{ data.season.name }} starts on {{ data.season.startDate | date: 'EEEE d MMMM' }}.</strong><br />Week 1 opens that day.</p>
+            </div>
           }
-        </dd>
-      </div>
-    </dl>
+          <a class="text-link" [routerLink]="attendanceUrl">All weeks <app-icon [name]="Icon.ArrowRight" /></a>
+        }
+      </section>
+    }
+
+    @if (isAdmin()) {
+      <section class="block" aria-labelledby="admin-heading">
+        <h2 class="visually-hidden" id="admin-heading">Review</h2>
+
+        @if (reviewLoading()) {
+          <div class="panel skeleton" role="status" aria-label="Loading review overview">
+            <span class="skeleton__line skeleton__line--short"></span>
+            <span class="skeleton__line skeleton__line--medium"></span>
+          </div>
+        } @else if (reviewData(); as data) {
+          @if (data.weekNumber) {
+            <article class="panel current" data-testid="review-overview">
+              <div class="current__main">
+                <h3 class="current__title">
+                  @if (waitingCount()) {
+                    {{ waitingCount() }} {{ waitingCount() === 1 ? 'week is' : 'weeks are' }} waiting for review
+                  } @else {
+                    Nothing waiting for review
+                  }
+                </h3>
+                <p class="current__dates">This week (week {{ data.weekNumber }}) · {{ data.season.name }}</p>
+                <ul class="counts" aria-label="Students by status">
+                  @for (entry of statusCounts(); track entry.status) {
+                    <li><strong>{{ entry.count }}</strong> {{ entry.label | lowercase }}</li>
+                  }
+                </ul>
+              </div>
+              <a class="button" [class.button--secondary]="!waitingCount()" [routerLink]="reviewUrl" (click)="waitingCount() && showWaiting()"
+                data-testid="review-action">
+                {{ waitingCount() ? 'Review now' : 'Open review' }}
+                <app-icon [name]="Icon.ArrowRight" />
+              </a>
+            </article>
+          } @else {
+            <div class="panel state">
+              <app-icon [name]="Icon.CalendarRange" />
+              <p><strong>{{ data.season.name }} hasn't started yet.</strong><br />Week 1 opens on {{ data.season.startDate | date: 'EEEE d MMMM' }}.</p>
+            </div>
+          }
+        } @else {
+          <div class="panel state" data-testid="admin-no-season">
+            <app-icon [name]="Icon.CalendarRange" />
+            <p><strong>No season is active.</strong><br />Start a season so students can record their weeks.</p>
+            <a class="button" [routerLink]="seasonsUrl">Go to seasons</a>
+          </div>
+        }
+
+        <nav class="quick-links" aria-label="Admin shortcuts">
+          <a class="quick-link" [routerLink]="usersUrl"><app-icon [name]="Icon.Users" /> Manage users</a>
+          <a class="quick-link" [routerLink]="seasonsUrl"><app-icon [name]="Icon.CalendarRange" /> Seasons</a>
+        </nav>
+      </section>
+    }
   </div>
 }

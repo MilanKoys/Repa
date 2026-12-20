@@ -13,6 +13,9 @@ export interface NavItem {
 /** Sidebar menu. Add one entry per feature. */
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', route: AppRoute.Home, icon: Icon.Home },
+  { label: 'Attendance', route: AppRoute.Attendance, icon: Icon.Calendar, roles: [UserRole.User] },
+  { label: 'Review', route: AppRoute.Review, icon: Icon.ClipboardCheck, roles: [UserRole.Admin] },
+  { label: 'Seasons', route: AppRoute.Seasons, icon: Icon.CalendarRange, roles: [UserRole.Admin] },
   { label: 'Users', route: AppRoute.Users, icon: Icon.Users, roles: [UserRole.Admin] },
 ];
 

@@ -2,7 +2,7 @@
 
 <aside id="sidebar" class="sidebar" [class.sidebar--open]="menuOpen()" aria-label="Main">
   <div class="sidebar__brand">
-    <span class="sidebar__logo" aria-hidden="true">R</span>
+    <span class="logo" aria-hidden="true">R</span>
     <span>Repa</span>
   </div>
   <nav class="sidebar__nav">
@@ -41,6 +41,7 @@
       <app-icon [name]="menuOpen() ? Icon.Close : Icon.Menu" />
       <span class="visually-hidden">{{ menuOpen() ? 'Close menu' : 'Open menu' }}</span>
     </button>
+    <span class="topbar__brand" aria-hidden="true"><span class="logo">R</span>Repa</span>
 
     @if (auth.user(); as user) {
       <div class="topbar__user">
@@ -62,7 +63,8 @@
 <div class="toasts" aria-live="polite" role="status">
   @for (toast of toasts.toasts(); track toast.id) {
     <div class="toast" [class]="'toast toast--' + toast.kind">
-      <span>{{ toast.message }}</span>
+      <app-icon class="toast__icon" [name]="toast.kind === ToastKind.Success ? Icon.CircleCheck : Icon.CircleAlert" />
+      <span class="toast__message">{{ toast.message }}</span>
       <button type="button" class="toast__close" (click)="toasts.dismiss(toast.id)">
         <app-icon [name]="Icon.Close" />
         <span class="visually-hidden">Dismiss</span>

@@ -1,0 +1,2 @@
+.row--idle td { color: var(--color-text-muted); }
+.row--idle .table__name { font-weight: 500; }
