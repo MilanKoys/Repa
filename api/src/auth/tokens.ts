@@ -20,8 +20,24 @@ export function signAccessToken(userId: string): SignedAccessToken {
   return { token, expiresIn: exp! - iat! };
 }
 
-/** Returns the user id (subject) of a valid token. Throws if invalid or expired. */
-export function verifyAccessToken(token: string): string | undefined {
+export interface VerifiedAccessToken {
+  userId: string | undefined;
+  /** Seconds since epoch. */
+  issuedAt: number | undefined;
+}
+
+/** Decodes a valid token. Throws if invalid or expired. */
+export function verifyAccessToken(token: string): VerifiedAccessToken {
   const payload = jwt.verify(token, env.JWT_SECRET, { algorithms: [JWT_ALGORITHM] });
-  return typeof payload === 'object' ? payload.sub : undefined;
+  if (typeof payload !== 'object') return { userId: undefined, issuedAt: undefined };
+  return { userId: payload.sub, issuedAt: payload.iat };
+}
+
+const MS_PER_SECOND = 1000;
+
+/** True if the token was issued before the user's last password change. */
+export function issuedBeforePasswordChange(issuedAt: number | undefined, passwordChangedAt: Date | null | undefined): boolean {
+  if (!passwordChangedAt) return false;
+  if (issuedAt === undefined) return true;
+  return issuedAt < Math.floor(passwordChangedAt.getTime() / MS_PER_SECOND);
 }

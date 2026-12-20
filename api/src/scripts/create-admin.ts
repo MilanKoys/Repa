@@ -1,6 +1,6 @@
 /**
  * Bootstrap an admin, or promote an existing user to admin.
- * Usage: npm run create-admin -w api -- <email> <firstName> <lastName>
+ * Usage: npm run create-admin -w api -- <email> <firstName> <lastName> <class>
  * For a new user the password is read from ADMIN_PASSWORD, or prompted for.
  */
 import { createInterface } from 'node:readline/promises';
@@ -9,10 +9,10 @@ import { hashPassword } from '../auth/password.js';
 import { connectDb, disconnectDb } from '../config/db.js';
 import { UserModel } from '../models/user.model.js';
 
-const USAGE = 'Usage: npm run create-admin -w api -- <email> <firstName> <lastName>';
+const USAGE = 'Usage: npm run create-admin -w api -- <email> <firstName> <lastName> <class>';
 
-const [email, firstName, lastName] = process.argv.slice(2);
-if (!email || !firstName || !lastName) {
+const [email, firstName, lastName, classArg] = process.argv.slice(2);
+if (!email || !firstName || !lastName || !classArg) {
   console.error(USAGE);
   process.exit(1);
 }
@@ -26,7 +26,14 @@ if (existing) {
   console.log(`Promoted existing user to admin: ${existing.email} (${existing.id})`);
 } else {
   const password = process.env.ADMIN_PASSWORD ?? (await prompt('Password for the new admin: '));
-  const parsed = createUserSchema.safeParse({ email, password, firstName, lastName, roles: [UserRole.Admin] });
+  const parsed = createUserSchema.safeParse({
+    email,
+    password,
+    firstName,
+    lastName,
+    class: Number(classArg),
+    roles: [UserRole.Admin],
+  });
   if (!parsed.success) {
     console.error(USAGE);
     for (const issue of parsed.error.issues) console.error(`  ${issue.path.join('.')}: ${issue.message}`);

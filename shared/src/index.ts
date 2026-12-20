@@ -7,6 +7,7 @@ export * from './enums/api-error-code.enum.js';
 export * from './enums/health-state.enum.js';
 export * from './enums/token-type.enum.js';
 export * from './enums/api-path.enum.js';
+export * from './enums/web-route.enum.js';
 export * from './types/api.js';
 export * from './types/user.js';
 export * from './types/auth.js';

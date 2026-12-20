@@ -1,7 +1,7 @@
 import type { RequestHandler } from 'express';
 import { isValidObjectId } from 'mongoose';
 import { ApiErrorCode, TokenType, type UserRole } from '@repa/shared';
-import { verifyAccessToken } from '../auth/tokens.js';
+import { issuedBeforePasswordChange, verifyAccessToken } from '../auth/tokens.js';
 import { HttpError } from '../errors/http-error.js';
 import { UserModel, type UserDoc } from '../models/user.model.js';
 
@@ -26,8 +26,9 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
   if (!token) return next(new HttpError(401, ApiErrorCode.Unauthorized, 'Missing bearer token'));
 
   let userId: string | undefined;
+  let issuedAt: number | undefined;
   try {
-    userId = verifyAccessToken(token);
+    ({ userId, issuedAt } = verifyAccessToken(token));
   } catch {
     return next(new HttpError(401, ApiErrorCode.Unauthorized, 'Invalid or expired token'));
   }
@@ -37,6 +38,9 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
 
   const user = await UserModel.findById(userId);
   if (!user) return next(new HttpError(401, ApiErrorCode.Unauthorized, 'User no longer exists'));
+  if (issuedBeforePasswordChange(issuedAt, user.passwordChangedAt)) {
+    return next(new HttpError(401, ApiErrorCode.Unauthorized, 'Session ended because the password changed'));
+  }
 
   req.user = user;
   next();

@@ -6,6 +6,12 @@ const envSchema = z.object({
   MONGODB_URI: z.string().min(1).default('mongodb://127.0.0.1:27017/repa'),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_EXPIRES_IN: z.string().default('1h'),
+  /** Public URL of the web app, used for links in emails. */
+  WEB_APP_URL: z.url().default('http://localhost:4200'),
+  /** e.g. smtps://user:pass@smtp.example.com:465. When unset, emails are printed to the console. */
+  SMTP_URL: z.string().optional(),
+  MAIL_FROM: z.string().default('Repa <no-reply@localhost>'),
+  PASSWORD_RESET_TTL_MINUTES: z.coerce.number().int().positive().default(60),
 });
 
 const parsed = envSchema.safeParse(process.env);

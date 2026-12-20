@@ -6,6 +6,8 @@ export interface User {
   email: string;
   firstName: string;
   lastName: string;
+  /** The class (student group) the user belongs to. */
+  class: number;
   roles: UserRole[];
   /** ISO-8601 timestamp. */
   createdAt: string;

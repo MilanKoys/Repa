@@ -6,10 +6,14 @@ import { createApp } from '../src/app.js';
 import { connectDb } from '../src/config/db.js';
 import { hashPassword } from '../src/auth/password.js';
 import { signAccessToken } from '../src/auth/tokens.js';
+import type { MailMessage, Mailer } from '../src/mail/mailer.js';
+import { PasswordResetTokenModel } from '../src/models/password-reset-token.model.js';
 import { UserModel } from '../src/models/user.model.js';
 
 export interface TestContext {
   baseUrl: string;
+  /** Every email the app tried to send, newest last. */
+  sentEmails: MailMessage[];
   /** fetch() against the test server with JSON + optional bearer token. */
   request: (path: string, options?: RequestOptions) => Promise<TestResponse>;
   close: () => Promise<void>;
@@ -34,10 +38,13 @@ export interface TestResponse {
 export async function startTestServer(): Promise<TestContext> {
   await connectDb();
   await mongoose.connection.dropDatabase();
-  await UserModel.syncIndexes();
+  await Promise.all([UserModel.syncIndexes(), PasswordResetTokenModel.syncIndexes()]);
+
+  const sentEmails: MailMessage[] = [];
+  const mailer: Mailer = { send: async (message) => void sentEmails.push(message) };
 
   const server: Server = await new Promise((resolve) => {
-    const s = createApp().listen(0, () => resolve(s));
+    const s = createApp({ mailer }).listen(0, () => resolve(s));
   });
   const { port } = server.address() as AddressInfo;
   const baseUrl = `http://127.0.0.1:${port}`;
@@ -63,8 +70,11 @@ export async function startTestServer(): Promise<TestContext> {
     await mongoose.disconnect();
   };
 
-  return { baseUrl, request, close };
+  return { baseUrl, sentEmails, request, close };
 }
+
+/** Default class of users made by createTestUser. */
+export const TEST_CLASS = 1;
 
 /** Password of every user made by createTestUser. */
 export const TEST_PASSWORD = 'correct horse battery staple';
@@ -73,13 +83,14 @@ export const TEST_PASSWORD = 'correct horse battery staple';
 let testPasswordHash: Promise<string> | undefined;
 
 /** Inserts a user directly into the DB and returns it with a valid access token. */
-export async function createTestUser(roles: UserRole[] = [UserRole.User], email?: string) {
+export async function createTestUser(roles: UserRole[] = [UserRole.User], email?: string, classNumber = TEST_CLASS) {
   testPasswordHash ??= hashPassword(TEST_PASSWORD);
   const user = await UserModel.create({
     passwordHash: await testPasswordHash,
     email: email ?? `${roles.join('-')}-${Math.random().toString(36).slice(2, 10)}@test.local`,
     firstName: 'Test',
     lastName: roles.includes(UserRole.Admin) ? 'Admin' : 'User',
+    class: classNumber,
     roles,
   });
   return { user, token: signAccessToken(user.id).token };

@@ -2,7 +2,7 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
 import { ApiErrorCode, ApiPath, TokenType, UserRole, type LoginResponse } from '@repa/shared';
-import { TEST_PASSWORD, clearDatabase, createTestUser, startTestServer, type TestContext } from './helpers.js';
+import { TEST_CLASS, TEST_PASSWORD, clearDatabase, createTestUser, startTestServer, type TestContext } from './helpers.js';
 import { UserModel } from '../src/models/user.model.js';
 
 describe('auth endpoints', () => {
@@ -41,7 +41,7 @@ describe('auth endpoints', () => {
       const created = await ctx.request(ApiPath.Users, {
         method: 'POST',
         token: body.data.accessToken,
-        body: { email: 'new@test.local', password: TEST_PASSWORD, firstName: 'N', lastName: 'U' },
+        body: { email: 'new@test.local', password: TEST_PASSWORD, firstName: 'N', lastName: 'U', class: TEST_CLASS },
       });
       assert.equal(created.status, 201);
     });
@@ -57,7 +57,7 @@ describe('auth endpoints', () => {
       const password = 'initial-password-123';
       await ctx.request(ApiPath.Users, {
         method: 'POST', token,
-        body: { email: 'fresh@test.local', password, firstName: 'F', lastName: 'U' },
+        body: { email: 'fresh@test.local', password, firstName: 'F', lastName: 'U', class: TEST_CLASS },
       });
       assert.equal((await login({ email: 'fresh@test.local', password })).status, 200);
     });

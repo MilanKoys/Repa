@@ -1,11 +1,16 @@
 import express from 'express';
 import cors from 'cors';
 import { ApiPath, HealthState, nowIso, type ApiResponse, type HealthStatus } from '@repa/shared';
+import { createMailer, type Mailer } from './mail/mailer.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
-import { authRouter } from './routes/auth.routes.js';
+import { createAuthRouter } from './routes/auth.routes.js';
 import { usersRouter } from './routes/users.routes.js';
 
-export function createApp() {
+export interface AppDependencies {
+  mailer: Mailer;
+}
+
+export function createApp({ mailer }: AppDependencies = { mailer: createMailer() }) {
   const app = express();
 
   app.use(cors());
@@ -16,7 +21,7 @@ export function createApp() {
     res.json(body);
   });
 
-  app.use(authRouter);
+  app.use(createAuthRouter({ mailer }));
   app.use(usersRouter);
 
   app.use(notFoundHandler);

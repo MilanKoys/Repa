@@ -1,4 +1,5 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express';
+import { Error as MongooseError } from 'mongoose';
 import { ApiErrorCode, type ApiErrorResponse } from '@repa/shared';
 import { HttpError } from '../errors/http-error.js';
 
@@ -11,6 +12,10 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
 
   if (err instanceof HttpError) {
     httpError = err;
+  } else if (err instanceof MongooseError.ValidationError) {
+    // Stored data failed the model's rules, e.g. a user saved before a field became required.
+    const details = Object.values(err.errors).map((e) => ({ path: e.path, message: e.message }));
+    httpError = new HttpError(400, ApiErrorCode.ValidationError, 'Invalid data', details);
   } else if (err instanceof SyntaxError && 'body' in err) {
     httpError = new HttpError(400, ApiErrorCode.ValidationError, 'Malformed JSON body');
   } else {
