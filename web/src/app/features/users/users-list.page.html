@@ -1,118 +1,89 @@
-<div class="page">
-  <header class="page__header">
+<div class="lv2 page">
+  <header class="lv2__header">
     <div>
-      <h1 class="page__title">Users</h1>
-      <p class="page__subtitle">Manage who can sign in and what they can do.</p>
+      <h1 class="lv2__title">Users</h1>
+      <p class="lv2__subtitle">Manage who can sign in and what they can do.</p>
     </div>
     <a class="button" [routerLink]="newUserUrl">
       <app-icon [name]="Icon.Plus" />
       Add user
     </a>
   </header>
-
-  <section class="panel">
-    <div class="toolbar">
-      <label class="search">
-        <span class="visually-hidden">Search users</span>
-        <app-icon [name]="Icon.Search" />
-        <input
-          type="search"
-          class="field__input search__input"
-          placeholder="Search by name or email"
-          [value]="search()"
-          (input)="onSearch($event)"
-        />
-      </label>
-      <label class="class-filter">
-        <span class="visually-hidden">Filter by class</span>
-        <select class="field__input" (change)="onClassFilter($event)" data-testid="class-filter">
-          <option [value]="ALL_CLASSES" [selected]="classFilter() === ALL_CLASSES">All classes</option>
-          @for (classNumber of classes(); track classNumber) {
-            <option [value]="classNumber" [selected]="classFilter() === classNumber">Class {{ classNumber }}</option>
-          }
+<div class="f1">
+    <label class="f1__search">
+      <span class="visually-hidden">Search users</span>
+      <app-icon [name]="Icon.Search" />
+      <input type="search" class="field__input" placeholder="Search by name or email" [value]="search()" (input)="onSearch($event)" />
+    </label>
+    <label class="f1__filter">
+      <span class="f1__label">Class</span>
+      <select class="field__input" (change)="onClassFilter($event)" data-testid="class-filter">
+        <option [value]="ALL_CLASSES" [selected]="classFilter() === ALL_CLASSES">All classes</option>
+        @for (classNumber of classes(); track classNumber) {
+          <option [value]="classNumber" [selected]="classFilter() === classNumber">Class {{ classNumber }}</option>
+        }
         </select>
-      </label>
-      @if (!loading() && !loadError()) {
-        <p class="toolbar__count" aria-live="polite">
-          {{ filteredUsers().length }} of {{ users().length }} {{ users().length === 1 ? 'user' : 'users' }}
-        </p>
+    </label>
+    <p class="f1__count" aria-live="polite">{{ filteredUsers().length }} of {{ users().length }} {{ users().length === 1 ? 'user' : 'users' }}</p>
+  </div>
+  @if (loading()) {
+    <div class="skeleton" role="status" aria-label="Loading users">
+      @for (line of [1, 2, 3, 4]; track line) {
+        <span class="skeleton__line" [class.skeleton__line--medium]="line % 2 === 0"></span>
       }
     </div>
-
-    @if (loading()) {
-      <div class="skeleton" role="status" aria-label="Loading users">
-        @for (line of [1, 2, 3, 4]; track line) {
-          <span class="skeleton__line" [class.skeleton__line--medium]="line % 2 === 0"></span>
-        }
-      </div>
-    } @else if (loadError(); as message) {
-      <div class="state">
-        <p class="alert" role="alert">{{ message }}</p>
-        <button type="button" class="button button--secondary" (click)="load()">Try again</button>
-      </div>
-    } @else if (filteredUsers().length === 0) {
-      <div class="state" data-testid="empty">
-        <app-icon [name]="Icon.Users" />
-        @if (users().length === 0) {
-          <p>No users yet.</p>
-        } @else {
-          <p>No users match your filters.</p>
-        }
-      </div>
-    } @else {
-      <div class="table-wrap">
-        <table class="table table--stack">
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Email</th>
-              <th scope="col" class="table__num">Class</th>
-              <th scope="col">Roles</th>
-              <th scope="col">Created</th>
-              <th scope="col"><span class="visually-hidden">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (user of filteredUsers(); track user.id) {
-              <tr data-testid="user-row">
-                <td class="table__name">
-                  {{ user.firstName }} {{ user.lastName }}
-                  @if (isSelf(user)) {
-                    <span class="badge">You</span>
-                  }
-                </td>
-                <td class="table__muted table__wide-only">{{ user.email }}</td>
-                <td class="table__num table__wide-only">{{ user.class }}</td>
-                <td class="table__lead">
-                  <span class="roles">
-                    @for (role of user.roles; track role) {
-                      <span class="badge" [class.badge--accent]="role === AdminRole">{{ role }}</span>
-                    }
-                  </span>
-                </td>
-                <td class="table__muted table__wide-only">{{ user.createdAt | date: 'd MMM y' }}</td>
-                <td class="table__summary">{{ user.email }} · Class {{ user.class }}</td>
-                <td class="table__actions">
-                  <a class="button button--ghost" [routerLink]="editUrl(user)">
-                    <app-icon [name]="Icon.Edit" />
-                    Edit
-                    <span class="visually-hidden">{{ user.firstName }} {{ user.lastName }}</span>
-                  </a>
-                  @if (!isSelf(user)) {
-                    <button type="button" class="button button--ghost button--danger-text" (click)="pendingDelete.set(user)">
-                      <app-icon [name]="Icon.Trash" />
-                      Delete
-                      <span class="visually-hidden">{{ user.firstName }} {{ user.lastName }}</span>
-                    </button>
-                  }
-                </td>
-              </tr>
+  } @else if (loadError(); as message) {
+    <div class="state">
+      <p class="alert" role="alert">{{ message }}</p>
+      <button type="button" class="button button--secondary" (click)="load()">Try again</button>
+    </div>
+  } @else if (filteredUsers().length === 0) {
+    <div class="state" data-testid="empty">
+      <app-icon [name]="Icon.Users" />
+      @if (users().length === 0) {
+        <p>No users yet.</p>
+      } @else {
+        <p>No users match your filters.</p>
+      }
+    </div>
+  } @else {
+    <ul class="lv2__list">
+      @for (user of filteredUsers(); track user.id) {
+        <li class="lv2__card" data-testid="user-row">
+          <span class="lv2__initials" aria-hidden="true">{{ user.firstName.slice(0, 1) }}{{ user.lastName.slice(0, 1) }}</span>
+          <div>
+            <div class="lv2__name">
+              {{ user.firstName }} {{ user.lastName }}
+              @if (isSelf(user)) {
+                <span class="badge">You</span>
+              }
+            </div>
+            <div class="lv2__email">{{ user.email }}</div>
+          </div>
+          <p class="lv2__meta">Class <strong>{{ user.class }}</strong> · {{ user.createdAt | date: 'd MMM y' }}</p>
+          <span class="lv2__roles">
+            @for (role of user.roles; track role) {
+              <span class="badge" [class.badge--accent]="role === AdminRole">{{ role }}</span>
             }
-          </tbody>
-        </table>
-      </div>
-    }
-  </section>
+          </span>
+          <span class="lv2__actions">
+            <a class="button button--ghost" [routerLink]="editUrl(user)">
+              <app-icon [name]="Icon.Edit" />
+              Edit
+              <span class="visually-hidden">{{ user.firstName }} {{ user.lastName }}</span>
+            </a>
+            @if (!isSelf(user)) {
+              <button type="button" class="button button--ghost button--danger-text" (click)="pendingDelete.set(user)">
+                <app-icon [name]="Icon.Trash" />
+                Delete
+                <span class="visually-hidden">{{ user.firstName }} {{ user.lastName }}</span>
+              </button>
+            }
+          </span>
+          </li>
+      }
+    </ul>
+  }
 </div>
 
 @if (pendingDelete(); as user) {
