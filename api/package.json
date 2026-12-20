@@ -7,7 +7,10 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "create-admin": "tsx src/scripts/create-admin.ts"
+    "create-admin": "tsx src/scripts/create-admin.ts",
+    "test": "node --import tsx --import ./test/setup.ts --test --test-reporter=spec \"test/**/*.test.ts\"",
+    "test:watch": "node --import tsx --import ./test/setup.ts --test --watch \"test/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.test.json"
   },
   "keywords": [],
   "type": "module",

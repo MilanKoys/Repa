@@ -1,0 +1,83 @@
+import type { AddressInfo } from 'node:net';
+import type { Server } from 'node:http';
+import mongoose from 'mongoose';
+import { UserRole } from '@repa/shared';
+import { createApp } from '../src/app.js';
+import { connectDb } from '../src/config/db.js';
+import { signAccessToken } from '../src/middleware/auth.js';
+import { UserModel } from '../src/models/user.model.js';
+
+export interface TestContext {
+  baseUrl: string;
+  /** fetch() against the test server with JSON + optional bearer token. */
+  request: (path: string, options?: RequestOptions) => Promise<TestResponse>;
+  close: () => Promise<void>;
+}
+
+export interface RequestOptions {
+  method?: string;
+  token?: string;
+  /** Objects are JSON-encoded; strings are sent as-is (for malformed-body tests). */
+  body?: unknown;
+  headers?: Record<string, string>;
+}
+
+export interface TestResponse {
+  status: number;
+  headers: Headers;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  body: any;
+}
+
+/** Connects to the per-process test DB and starts the app on a random port. */
+export async function startTestServer(): Promise<TestContext> {
+  await connectDb();
+  await mongoose.connection.dropDatabase();
+  await UserModel.syncIndexes();
+
+  const server: Server = await new Promise((resolve) => {
+    const s = createApp().listen(0, () => resolve(s));
+  });
+  const { port } = server.address() as AddressInfo;
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  const request = async (path: string, options: RequestOptions = {}): Promise<TestResponse> => {
+    const headers: Record<string, string> = { ...options.headers };
+    let body: string | undefined;
+    if (options.body !== undefined) {
+      headers['Content-Type'] ??= 'application/json';
+      body = typeof options.body === 'string' ? options.body : JSON.stringify(options.body);
+    }
+    if (options.token) headers.Authorization = `Bearer ${options.token}`;
+
+    const res = await fetch(baseUrl + path, { method: options.method ?? 'GET', headers, body });
+    const text = await res.text();
+    return { status: res.status, headers: res.headers, body: text ? JSON.parse(text) : undefined };
+  };
+
+  const close = async () => {
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await mongoose.connection.dropDatabase();
+    await mongoose.disconnect();
+  };
+
+  return { baseUrl, request, close };
+}
+
+/** Inserts a user directly into the DB and returns it with a valid access token. */
+export async function createTestUser(roles: UserRole[] = [UserRole.User], email?: string) {
+  const user = await UserModel.create({
+    email: email ?? `${roles.join('-')}-${Math.random().toString(36).slice(2, 10)}@test.local`,
+    firstName: 'Test',
+    lastName: roles.includes(UserRole.Admin) ? 'Admin' : 'User',
+    roles,
+  });
+  return { user, token: signAccessToken(user.id) };
+}
+
+/** Removes all documents between tests without dropping indexes. */
+export async function clearDatabase(): Promise<void> {
+  const collections = await mongoose.connection.db!.collections();
+  await Promise.all(collections.map((c) => c.deleteMany({})));
+}

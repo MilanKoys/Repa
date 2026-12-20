@@ -15,7 +15,8 @@
     "dev:shared": "npm run dev -w @repa/shared",
     "dev:api": "npm run dev -w api",
     "dev:web": "npm start -w web",
-    "build": "npm run build -w @repa/shared && npm run build -w api && npm run build -w web"
+    "build": "npm run build -w @repa/shared && npm run build -w api && npm run build -w web",
+    "test": "npm run build -w @repa/shared && npm run typecheck -w api && npm test -w api"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
