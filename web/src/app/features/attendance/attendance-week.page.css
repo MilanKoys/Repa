@@ -133,3 +133,7 @@
   .editor__actions { width: 100%; }
   .editor__actions .button { flex: 1; }
 }
+
+/* Import / Export sit quietly beside the title: useful, never the main task. */
+.share { display: flex; flex-wrap: wrap; gap: var(--space-1); align-self: flex-start; }
+.share .button { gap: var(--space-2); }

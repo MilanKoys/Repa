@@ -41,8 +41,10 @@ Built so far:
 - Seasons set by admins: each starts on a Monday (week 1); one is active; an optional end date stops new weeks opening.
 - Weekly attendance: each week (Monday-Friday) unlocks on its Monday. Students add any number of entries to the week itself, with no per-day split (class abbreviation such as ETC or ZWL, description, minutes), save drafts and submit.
 - Admin review: every student's status for a week, filterable by class and status; approve (locks the week) or send back with a required comment, which the student sees, fixes and resubmits. Approved weeks can be reopened by sending them back.
+- Week sharing: any week with entries exports as a JSON file (`repa.week`, version 1); an editable week imports one, adding its entries as unsaved changes to check before saving.
+- Importing accounts and attendance from old Repa database dumps (an admin script).
 
-Planned (confirmed, not built): PDF reports, JSON week export/import.
+Planned (confirmed, not built): PDF reports.
 
 Constraints:
 - **No public registration.** Admins create all accounts; the first admin comes from a seed script (`create-admin`).

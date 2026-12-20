@@ -2,7 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { ApiErrorCode, ApiPath, WeekStatus, buildApiPath, type AttendanceWeek } from '@repa/shared';
+import { ApiErrorCode, ApiPath, ExportFormat, WEEK_EXPORT_VERSION, WeekStatus, buildApiPath, type AttendanceWeek } from '@repa/shared';
 import { testWeek } from '../../../testing/attendance-fixtures';
 import { TEST_USER, storeSession } from '../../../testing/auth-fixtures';
 import { click, query, queryAll, settle, submitForm, text, typeInto } from '../../../testing/dom';
@@ -188,5 +188,66 @@ describe('AttendanceWeekPage', () => {
     );
     await settle(fixture);
     expect(text(fixture, '[data-testid=server-error]')).toContain('can no longer be changed');
+  });
+
+  describe('sharing a week as a file', () => {
+    const SHARED = [
+      { subject: 'ZWL', description: 'Welding', minutes: 90 },
+      { subject: 'SJL', description: 'Essay', minutes: 45 },
+    ];
+    const sharedFile = (body: unknown, name = 'repa-week-1.json') =>
+      new File([typeof body === 'string' ? body : JSON.stringify(body)], name, { type: 'application/json' });
+
+    async function importFile(file: File): Promise<void> {
+      const input = query<HTMLInputElement>(fixture, '[data-testid=import-file]')!;
+      Object.defineProperty(input, 'files', { value: [file], configurable: true });
+      input.dispatchEvent(new Event('change'));
+      await settle(fixture);
+      await new Promise((resolve) => setTimeout(resolve));
+      await settle(fixture);
+    }
+
+    it('downloads the week as a JSON file', async () => {
+      await setup(testWeek());
+      let saved: Blob | undefined;
+      const createUrl = vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => ((saved = blob as Blob), 'blob:week'));
+      vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+      const clicked = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+        expect(this.download).toBe('repa-week-1.json');
+      });
+      await click(fixture, '[data-testid=export-week]');
+      expect(createUrl).toHaveBeenCalledOnce();
+      expect(clicked).toHaveBeenCalledOnce();
+      const file = JSON.parse(await saved!.text());
+      expect(file).toMatchObject({ format: ExportFormat.Week, version: WEEK_EXPORT_VERSION, weekNumber: 1 });
+      expect(file.entries).toEqual([{ subject: 'ETC', description: 'Soldering', minutes: 45 }]);
+      vi.restoreAllMocks();
+    });
+
+    it('adds imported entries after the existing ones, unsaved', async () => {
+      await setup(testWeek());
+      await importFile(sharedFile({ format: ExportFormat.Week, version: WEEK_EXPORT_VERSION, entries: SHARED }));
+      const rows = queryAll(fixture, '[data-testid=entry-block]');
+      expect(rows.map((row) => row.textContent)).toEqual([
+        expect.stringContaining('Soldering'),
+        expect.stringContaining('Welding'),
+        expect.stringContaining('Essay'),
+      ]);
+      expect(query(fixture, '[data-testid=unsaved]')).not.toBeNull();
+      expect(query(fixture, '[data-testid=server-error]')).toBeNull();
+    });
+
+    it('refuses a file that is not a Repa week', async () => {
+      await setup(testWeek());
+      await importFile(sharedFile({ hello: 'world' }, 'other.json'));
+      expect(text(fixture, '[data-testid=server-error]')).toContain("isn't a Repa week");
+      expect(queryAll(fixture, '[data-testid=entry-block]')).toHaveLength(1);
+    });
+
+    it('offers export but not import on a locked week', async () => {
+      await setup(testWeek({ status: WeekStatus.Approved, editable: false }));
+      expect(query(fixture, '[data-testid=export-week]')).not.toBeNull();
+      expect(query(fixture, '[data-testid=import-week]')).toBeNull();
+    });
   });
 });

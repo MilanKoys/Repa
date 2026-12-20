@@ -24,6 +24,22 @@
         </h1>
         <p class="page__subtitle">{{ week.startDate | date: 'EEEE d MMM' }} – {{ week.endDate | date: 'EEEE d MMM y' }}</p>
       </div>
+      <!-- Sharing: a week travels between students as a JSON file. -->
+      @if (exportableEntries().length || week.editable) {
+        <div class="share">
+          @if (week.editable) {
+            <button type="button" class="button button--ghost" (click)="chooseImportFile()" data-testid="import-week">
+              <app-icon [name]="Icon.Upload" /> Import
+            </button>
+            <input #importInput type="file" hidden [accept]="WEEK_FILE_ACCEPT" (change)="onImportFile($event)" data-testid="import-file" />
+          }
+          @if (exportableEntries().length) {
+            <button type="button" class="button button--ghost" (click)="exportWeek()" data-testid="export-week">
+              <app-icon [name]="Icon.Download" /> Export
+            </button>
+          }
+        </div>
+      }
     </header>
 
     @switch (week.status) {

@@ -1,9 +1,9 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, input, signal, viewChild } from '@angular/core';
 import { FormField, form, submit, validateStandardSchema } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { WeekStatus, formatMinutes, type AttendanceWeek } from '@repa/shared';
+import { ENTRIES_PER_WEEK_MAX, WeekStatus, formatMinutes, type AttendanceWeek } from '@repa/shared';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { AppRoute, routeUrl } from '../../core/app-route';
 import { AttendanceService } from '../../core/attendance/attendance.service';
@@ -11,6 +11,15 @@ import { subjectClass } from '../../core/attendance/subject-color';
 import { WeekBandComponent, WeekBandSize } from '../../core/attendance/week-band.component';
 import { WeekEntriesComponent } from '../../core/attendance/week-entries.component';
 import { WeekStatusBadgeComponent } from '../../core/attendance/week-status-badge.component';
+import {
+  WEEK_FILE_ACCEPT,
+  WEEK_FILE_MAX_BYTES,
+  downloadText,
+  fitsInWeek,
+  parseWeekImport,
+  weekExportFileName,
+  weekExportJson,
+} from '../../core/attendance/week-transfer';
 import { ConfirmDialogComponent } from '../../core/ui/confirm-dialog.component';
 import { Icon, IconComponent } from '../../core/ui/icon.component';
 import { ToastService } from '../../core/ui/toast.service';
@@ -63,6 +72,8 @@ export class AttendanceWeekPage implements OnInit {
   protected readonly subjectClass = subjectClass;
   protected readonly WeekBandSize = WeekBandSize;
   protected readonly weeksUrl = routeUrl(AppRoute.Attendance);
+  protected readonly WEEK_FILE_ACCEPT = WEEK_FILE_ACCEPT;
+  private readonly importInput = viewChild<ElementRef<HTMLInputElement>>('importInput');
 
   protected readonly week = signal<AttendanceWeek | null>(null);
   protected readonly loading = signal(true);
@@ -108,6 +119,54 @@ export class AttendanceWeekPage implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  /** Entries to share: what's on screen in the editor, the saved ones otherwise. */
+  protected readonly exportableEntries = computed(() =>
+    this.week()?.editable ? this.model().entries : (this.week()?.entries ?? []),
+  );
+
+  /** Downloads the week as a JSON file another student can import. */
+  protected exportWeek(): void {
+    const week = this.week();
+    const entries = this.exportableEntries();
+    if (!week || entries.length === 0) return;
+    if (entries.some((entry) => entry.minutes === null)) {
+      this.serverError.set('Give every entry a duration before exporting.');
+      return;
+    }
+    const complete = entries.map((entry) => ({ ...entry, minutes: entry.minutes! }));
+    downloadText(weekExportFileName(week.weekNumber), weekExportJson(week.weekNumber, week.startDate, complete));
+  }
+
+  protected chooseImportFile(): void {
+    this.importInput()?.nativeElement.click();
+  }
+
+  /** Adds the entries from a shared file to this week, unsaved, so the student can check them first. */
+  protected async onImportFile(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    this.serverError.set(null);
+    if (file.size > WEEK_FILE_MAX_BYTES) {
+      this.serverError.set("This file is too big to be a Repa week.");
+      return;
+    }
+    const result = parseWeekImport(await file.text());
+    if ('error' in result) {
+      this.serverError.set(result.error);
+      return;
+    }
+    if (!fitsInWeek(this.entryCount(), result.entries.length)) {
+      this.serverError.set(`The file has ${result.entries.length} entries, which won't fit: a week holds at most ${ENTRIES_PER_WEEK_MAX}.`);
+      return;
+    }
+    this.openIndex.set(null);
+    this.model.update((model) => ({ entries: [...model.entries, ...result.entries.map((entry) => ({ ...entry }))] }));
+    const count = result.entries.length;
+    this.toast.success(`Added ${count} ${count === 1 ? 'entry' : 'entries'} from ${file.name}. Check them, then save.`);
   }
 
   /** Adds the new entry to the week when it is complete; shows its errors otherwise. */

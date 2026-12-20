@@ -25,6 +25,8 @@ export enum Icon {
   CircleAlert = 'circle-alert',
   Inbox = 'inbox',
   ArrowRight = 'arrow-right',
+  Download = 'download',
+  Upload = 'upload',
 }
 
 /** SVG path data (24x24, stroke-based, Lucide-style). */
@@ -52,6 +54,8 @@ const PATHS: Record<Icon, string[]> = {
   [Icon.CircleAlert]: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z', 'M12 8v4', 'M12 16h.01'],
   [Icon.Inbox]: ['M22 12h-6l-2 3h-4l-2-3H2', 'M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z'],
   [Icon.ArrowRight]: ['M5 12h14', 'm12 5 7 7-7 7'],
+  [Icon.Download]: ['M12 15V3', 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'm7 10 5 5 5-5'],
+  [Icon.Upload]: ['M12 3v12', 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'm17 8-5-5-5 5'],
   [Icon.Clock]: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z', 'M12 6v6l4 2'],
 };
 

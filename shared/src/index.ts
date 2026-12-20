@@ -18,5 +18,6 @@ export * from './schemas/user.schema.js';
 export * from './schemas/auth.schema.js';
 export * from './schemas/season.schema.js';
 export * from './schemas/attendance.schema.js';
+export * from './schemas/week-export.schema.js';
 export * from './utils/date.js';
 export * from './utils/calendar.js';
