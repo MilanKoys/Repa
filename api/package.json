@@ -10,7 +10,8 @@
     "create-admin": "tsx src/scripts/create-admin.ts",
     "test": "node --import tsx --import ./test/setup.ts --test --test-reporter=spec \"test/**/*.test.ts\"",
     "test:watch": "node --import tsx --import ./test/setup.ts --test --watch \"test/**/*.test.ts\"",
-    "typecheck": "tsc -p tsconfig.test.json"
+    "typecheck": "tsc -p tsconfig.test.json",
+    "import-legacy": "tsx src/scripts/import-legacy.ts"
   },
   "keywords": [],
   "type": "module",
