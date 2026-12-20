@@ -2,12 +2,12 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
 import { Types } from 'mongoose';
-import { ApiErrorCode, UserRole } from '@repa/shared';
+import { ApiErrorCode, ApiPath, UserRole } from '@repa/shared';
 import { TEST_PASSWORD, clearDatabase, createTestUser, startTestServer, type TestContext } from './helpers.js';
 import { UserModel } from '../src/models/user.model.js';
 
 // Exercised through POST /api/users, which requires authenticate + requireRole(UserRole.Admin).
-const PATH = '/api/users';
+const PATH = ApiPath.Users;
 const validBody = { email: 'new@test.local', password: TEST_PASSWORD, firstName: 'New', lastName: 'User' };
 const secret = () => process.env.JWT_SECRET!;
 

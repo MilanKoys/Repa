@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   ApiErrorCode,
+  ApiPath,
   TokenType,
   loginSchema,
   type ApiResponse,
@@ -18,7 +19,7 @@ import { UserModel, toUserDto } from '../models/user.model.js';
 export const authRouter = Router();
 
 /** POST /api/auth/login — exchange email + password for an access token. */
-authRouter.post('/login', validateBody(loginSchema), async (req, res) => {
+authRouter.post(ApiPath.AuthLogin, validateBody(loginSchema), async (req, res) => {
   const { email, password } = req.body as Required<LoginRequest>;
 
   const user = await UserModel.findOne({ email }).select('+passwordHash');
@@ -37,7 +38,7 @@ authRouter.post('/login', validateBody(loginSchema), async (req, res) => {
 });
 
 /** GET /api/auth/me — the user the access token belongs to. */
-authRouter.get('/me', authenticate, (req, res) => {
+authRouter.get(ApiPath.AuthMe, authenticate, (req, res) => {
   const body: ApiResponse<User> = { data: toUserDto(req.user!) };
   res.json(body);
 });

@@ -1,7 +1,7 @@
 import { after, before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
-import { ApiErrorCode, TokenType, UserRole, type LoginResponse } from '@repa/shared';
+import { ApiErrorCode, ApiPath, TokenType, UserRole, type LoginResponse } from '@repa/shared';
 import { TEST_PASSWORD, clearDatabase, createTestUser, startTestServer, type TestContext } from './helpers.js';
 import { UserModel } from '../src/models/user.model.js';
 
@@ -11,7 +11,7 @@ describe('auth endpoints', () => {
   after(async () => { await ctx.close(); });
   beforeEach(clearDatabase);
 
-  const login = (body: unknown) => ctx.request('/api/auth/login', { method: 'POST', body });
+  const login = (body: unknown) => ctx.request(ApiPath.AuthLogin, { method: 'POST', body });
 
   describe('POST /api/auth/login', () => {
     it('returns an access token and the user for valid credentials', async () => {
@@ -34,11 +34,11 @@ describe('auth endpoints', () => {
       const { user } = await createTestUser([UserRole.Admin]);
       const { body } = await login({ email: user.email, password: TEST_PASSWORD });
 
-      const me = await ctx.request('/api/auth/me', { token: body.data.accessToken });
+      const me = await ctx.request(ApiPath.AuthMe, { token: body.data.accessToken });
       assert.equal(me.status, 200);
       assert.equal(me.body.data.email, user.email);
 
-      const created = await ctx.request('/api/users', {
+      const created = await ctx.request(ApiPath.Users, {
         method: 'POST',
         token: body.data.accessToken,
         body: { email: 'new@test.local', password: TEST_PASSWORD, firstName: 'N', lastName: 'U' },
@@ -55,7 +55,7 @@ describe('auth endpoints', () => {
     it('lets a user created through the API log in with their initial password', async () => {
       const { token } = await createTestUser([UserRole.Admin]);
       const password = 'initial-password-123';
-      await ctx.request('/api/users', {
+      await ctx.request(ApiPath.Users, {
         method: 'POST', token,
         body: { email: 'fresh@test.local', password, firstName: 'F', lastName: 'U' },
       });
@@ -124,7 +124,7 @@ describe('auth endpoints', () => {
   describe('GET /api/auth/me', () => {
     it('returns the current user', async () => {
       const { user, token } = await createTestUser();
-      const res = await ctx.request('/api/auth/me', { token });
+      const res = await ctx.request(ApiPath.AuthMe, { token });
       assert.equal(res.status, 200);
       assert.equal(res.body.data.id, user.id);
       assert.deepEqual(res.body.data.roles, [UserRole.User]);
@@ -132,7 +132,7 @@ describe('auth endpoints', () => {
     });
 
     it('requires a token (401)', async () => {
-      const res = await ctx.request('/api/auth/me');
+      const res = await ctx.request(ApiPath.AuthMe);
       assert.equal(res.status, 401);
       assert.equal(res.body.error.code, ApiErrorCode.Unauthorized);
     });

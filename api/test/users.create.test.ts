@@ -1,6 +1,6 @@
 import { after, before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { ApiErrorCode, UserRole, type User } from '@repa/shared';
+import { ApiErrorCode, ApiPath, UserRole, type User } from '@repa/shared';
 import { TEST_PASSWORD, clearDatabase, createTestUser, startTestServer, type TestContext } from './helpers.js';
 import { verifyPassword } from '../src/auth/password.js';
 import { UserModel } from '../src/models/user.model.js';
@@ -17,7 +17,7 @@ describe('POST /api/users', () => {
   });
 
   const create = (body: unknown) =>
-    ctx.request('/api/users', { method: 'POST', token: adminToken, body });
+    ctx.request(ApiPath.Users, { method: 'POST', token: adminToken, body });
 
   describe('success', () => {
     it('creates a user and returns 201 with the user DTO', async () => {
@@ -31,7 +31,7 @@ describe('POST /api/users', () => {
       assert.equal(user.firstName, 'Jane');
       assert.equal(user.lastName, 'Doe');
       assert.ok(Date.parse(user.createdAt) >= before - 1000);
-      assert.equal(res.headers.get('location'), `/api/users/${user.id}`);
+      assert.equal(res.headers.get('location'), `${ApiPath.Users}/${user.id}`);
       assert.deepEqual(Object.keys(user).sort(), ['createdAt', 'email', 'firstName', 'id', 'lastName', 'roles']);
     });
 
@@ -153,7 +153,7 @@ describe('POST /api/users', () => {
     });
 
     it('rejects an empty body (400)', async () => {
-      const res = await ctx.request('/api/users', { method: 'POST', token: adminToken });
+      const res = await ctx.request(ApiPath.Users, { method: 'POST', token: adminToken });
       assert.equal(res.status, 400);
     });
 
