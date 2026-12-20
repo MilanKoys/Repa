@@ -1,7 +1,8 @@
 import { after, before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { ApiErrorCode, UserRole, type User } from '@repa/shared';
-import { clearDatabase, createTestUser, startTestServer, type TestContext } from './helpers.js';
+import { TEST_PASSWORD, clearDatabase, createTestUser, startTestServer, type TestContext } from './helpers.js';
+import { verifyPassword } from '../src/auth/password.js';
 import { UserModel } from '../src/models/user.model.js';
 
 describe('POST /api/users', () => {
@@ -21,7 +22,7 @@ describe('POST /api/users', () => {
   describe('success', () => {
     it('creates a user and returns 201 with the user DTO', async () => {
       const before = Date.now();
-      const res = await create({ email: 'jane@test.local', firstName: 'Jane', lastName: 'Doe' });
+      const res = await create({ email: 'jane@test.local', password: TEST_PASSWORD, firstName: 'Jane', lastName: 'Doe' });
 
       assert.equal(res.status, 201);
       const user: User = res.body.data;
@@ -35,28 +36,46 @@ describe('POST /api/users', () => {
     });
 
     it('persists the user in the database', async () => {
-      const res = await create({ email: 'jane@test.local', firstName: 'Jane', lastName: 'Doe' });
+      const res = await create({ email: 'jane@test.local', password: TEST_PASSWORD, firstName: 'Jane', lastName: 'Doe' });
       const doc = await UserModel.findById(res.body.data.id);
       assert.ok(doc);
       assert.equal(doc.email, 'jane@test.local');
       assert.ok(doc.createdAt instanceof Date);
     });
 
+    it('stores a scrypt hash, never the plain password, and never returns it', async () => {
+      const res = await create({ email: 'jane@test.local', password: TEST_PASSWORD, firstName: 'Jane', lastName: 'Doe' });
+      assert.equal(JSON.stringify(res.body).includes(TEST_PASSWORD), false);
+      assert.equal('passwordHash' in res.body.data, false);
+
+      const doc = await UserModel.findById(res.body.data.id).select('+passwordHash');
+      assert.ok(doc);
+      assert.notEqual(doc.passwordHash, TEST_PASSWORD);
+      assert.ok(await verifyPassword(TEST_PASSWORD, doc.passwordHash));
+    });
+
+    it('does not select the password hash by default', async () => {
+      const res = await create({ email: 'jane@test.local', password: TEST_PASSWORD, firstName: 'Jane', lastName: 'Doe' });
+      const doc = await UserModel.findById(res.body.data.id).lean();
+      assert.ok(doc);
+      assert.equal('passwordHash' in doc, false);
+    });
+
     it('defaults roles to [UserRole.User]', async () => {
-      const res = await create({ email: 'a@test.local', firstName: 'A', lastName: 'B' });
+      const res = await create({ email: 'a@test.local', password: TEST_PASSWORD, firstName: 'A', lastName: 'B' });
       assert.deepEqual(res.body.data.roles, [UserRole.User]);
     });
 
     it('accepts admin roles and removes duplicates', async () => {
       const res = await create({
-        email: 'a@test.local', firstName: 'A', lastName: 'B', roles: [UserRole.Admin, UserRole.User, UserRole.Admin],
+        email: 'a@test.local', password: TEST_PASSWORD, firstName: 'A', lastName: 'B', roles: [UserRole.Admin, UserRole.User, UserRole.Admin],
       });
       assert.equal(res.status, 201);
       assert.deepEqual(res.body.data.roles, [UserRole.Admin, UserRole.User]);
     });
 
     it('normalizes email (trim + lowercase) and trims names', async () => {
-      const res = await create({ email: '  Jane.DOE@Test.Local ', firstName: ' Jane ', lastName: ' Doe ' });
+      const res = await create({ email: '  Jane.DOE@Test.Local ', password: TEST_PASSWORD, firstName: ' Jane ', lastName: ' Doe ' });
       assert.equal(res.status, 201);
       assert.equal(res.body.data.email, 'jane.doe@test.local');
       assert.equal(res.body.data.firstName, 'Jane');
@@ -66,21 +85,21 @@ describe('POST /api/users', () => {
 
   describe('uniqueness', () => {
     it('returns 409 for a duplicate email', async () => {
-      await create({ email: 'dup@test.local', firstName: 'A', lastName: 'B' });
-      const res = await create({ email: 'dup@test.local', firstName: 'C', lastName: 'D' });
+      await create({ email: 'dup@test.local', password: TEST_PASSWORD, firstName: 'A', lastName: 'B' });
+      const res = await create({ email: 'dup@test.local', password: TEST_PASSWORD, firstName: 'C', lastName: 'D' });
       assert.equal(res.status, 409);
       assert.equal(res.body.error.code, ApiErrorCode.Conflict);
       assert.equal(res.body.error.details[0].path, 'email');
     });
 
     it('treats emails differing only in case as duplicates', async () => {
-      await create({ email: 'dup@test.local', firstName: 'A', lastName: 'B' });
-      const res = await create({ email: 'DUP@Test.Local', firstName: 'C', lastName: 'D' });
+      await create({ email: 'dup@test.local', password: TEST_PASSWORD, firstName: 'A', lastName: 'B' });
+      const res = await create({ email: 'DUP@Test.Local', password: TEST_PASSWORD, firstName: 'C', lastName: 'D' });
       assert.equal(res.status, 409);
     });
 
     it('creates only one user when the same email is posted concurrently', async () => {
-      const body = { email: 'race@test.local', firstName: 'A', lastName: 'B' };
+      const body = { email: 'race@test.local', password: TEST_PASSWORD, firstName: 'A', lastName: 'B' };
       const results = await Promise.all([create(body), create(body), create(body)]);
       assert.deepEqual(results.map((r) => r.status).sort(), [201, 409, 409]);
       assert.equal(await UserModel.countDocuments({ email: 'race@test.local' }), 1);
@@ -88,15 +107,19 @@ describe('POST /api/users', () => {
   });
 
   describe('validation', () => {
-    const valid = { email: 'ok@test.local', firstName: 'Ok', lastName: 'Ok' };
+    const valid = { email: 'ok@test.local', password: TEST_PASSWORD, firstName: 'Ok', lastName: 'Ok' };
 
     const cases: Array<[name: string, body: unknown, path: string]> = [
-      ['missing email', { firstName: 'A', lastName: 'B' }, 'email'],
+      ['missing email', { password: TEST_PASSWORD, firstName: 'A', lastName: 'B' }, 'email'],
       ['invalid email', { ...valid, email: 'not-an-email' }, 'email'],
       ['too long email', { ...valid, email: `${'a'.repeat(250)}@x.io` }, 'email'],
-      ['missing firstName', { email: valid.email, lastName: 'B' }, 'firstName'],
+      ['missing firstName', { email: valid.email, password: TEST_PASSWORD, lastName: 'B' }, 'firstName'],
       ['blank firstName', { ...valid, firstName: '   ' }, 'firstName'],
-      ['missing lastName', { email: valid.email, firstName: 'A' }, 'lastName'],
+      ['missing lastName', { email: valid.email, password: TEST_PASSWORD, firstName: 'A' }, 'lastName'],
+      ['missing password', { email: valid.email, firstName: 'A', lastName: 'B' }, 'password'],
+      ['too short password', { ...valid, password: 'short' }, 'password'],
+      ['too long password', { ...valid, password: 'x'.repeat(129) }, 'password'],
+      ['non-string password', { ...valid, password: 12345678 }, 'password'],
       ['non-string lastName', { ...valid, lastName: 42 }, 'lastName'],
       ['empty roles', { ...valid, roles: [] }, 'roles'],
       ['unknown role', { ...valid, roles: ['owner'] }, 'roles.0'],
@@ -118,7 +141,7 @@ describe('POST /api/users', () => {
     }
 
     it('reports all issues at once', async () => {
-      const res = await create({ email: 'x', firstName: '', roles: ['owner'] });
+      const res = await create({ email: 'x', password: TEST_PASSWORD, firstName: '', roles: ['owner'] });
       const paths = res.body.error.details.map((d: { path: string }) => d.path).sort();
       assert.deepEqual(paths, ['email', 'firstName', 'lastName', 'roles.0']);
     });

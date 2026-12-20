@@ -4,6 +4,8 @@ import { UserRole, type User } from '@repa/shared';
 const userSchema = new Schema(
   {
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    /** Never selected by default; opt in with .select('+passwordHash'). */
+    passwordHash: { type: String, required: true, select: false },
     firstName: { type: String, required: true, trim: true },
     lastName: { type: String, required: true, trim: true },
     roles: { type: [{ type: String, enum: Object.values(UserRole) }], required: true, default: [UserRole.User] },

@@ -1,8 +1,7 @@
 import type { RequestHandler } from 'express';
-import jwt from 'jsonwebtoken';
 import { isValidObjectId } from 'mongoose';
-import { ApiErrorCode, type UserRole } from '@repa/shared';
-import { env } from '../config/env.js';
+import { ApiErrorCode, TokenType, type UserRole } from '@repa/shared';
+import { verifyAccessToken } from '../auth/tokens.js';
 import { HttpError } from '../errors/http-error.js';
 import { UserModel, type UserDoc } from '../models/user.model.js';
 
@@ -15,12 +14,7 @@ declare global {
   }
 }
 
-export function signAccessToken(userId: string): string {
-  return jwt.sign({}, env.JWT_SECRET, {
-    subject: userId,
-    expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'] & string,
-  });
-}
+const BEARER_PREFIX = `${TokenType.Bearer} `;
 
 /**
  * Requires a valid `Authorization: Bearer <jwt>` header and loads the user.
@@ -28,13 +22,12 @@ export function signAccessToken(userId: string): string {
  */
 export const authenticate: RequestHandler = async (req, _res, next) => {
   const header = req.headers.authorization;
-  const token = header?.startsWith('Bearer ') ? header.slice(7) : undefined;
+  const token = header?.startsWith(BEARER_PREFIX) ? header.slice(BEARER_PREFIX.length) : undefined;
   if (!token) return next(new HttpError(401, ApiErrorCode.Unauthorized, 'Missing bearer token'));
 
   let userId: string | undefined;
   try {
-    const payload = jwt.verify(token, env.JWT_SECRET);
-    userId = typeof payload === 'object' ? payload.sub : undefined;
+    userId = verifyAccessToken(token);
   } catch {
     return next(new HttpError(401, ApiErrorCode.Unauthorized, 'Invalid or expired token'));
   }

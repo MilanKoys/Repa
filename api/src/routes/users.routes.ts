@@ -7,6 +7,7 @@ import {
   type ApiResponse, type CreateUserInput,
   type User,
 } from '@repa/shared';
+import { hashPassword } from '../auth/password.js';
 import { HttpError } from '../errors/http-error.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
@@ -21,9 +22,9 @@ usersRouter.post(
   requireRole(UserRole.Admin),
   validateBody(createUserSchema),
   async (req, res) => {
-    const input = req.body as CreateUserInput;
+    const { password, ...input } = req.body as CreateUserInput;
     try {
-      const user = await UserModel.create(input);
+      const user = await UserModel.create({ ...input, passwordHash: await hashPassword(password) });
       const body: ApiResponse<User> = { data: toUserDto(user) };
       res.status(201).location(`/api/users/${user.id}`).json(body);
     } catch (err) {

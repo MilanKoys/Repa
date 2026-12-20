@@ -4,7 +4,8 @@ import mongoose from 'mongoose';
 import { UserRole } from '@repa/shared';
 import { createApp } from '../src/app.js';
 import { connectDb } from '../src/config/db.js';
-import { signAccessToken } from '../src/middleware/auth.js';
+import { hashPassword } from '../src/auth/password.js';
+import { signAccessToken } from '../src/auth/tokens.js';
 import { UserModel } from '../src/models/user.model.js';
 
 export interface TestContext {
@@ -65,15 +66,23 @@ export async function startTestServer(): Promise<TestContext> {
   return { baseUrl, request, close };
 }
 
+/** Password of every user made by createTestUser. */
+export const TEST_PASSWORD = 'correct horse battery staple';
+
+// Hashed once per process: scrypt is deliberately slow.
+let testPasswordHash: Promise<string> | undefined;
+
 /** Inserts a user directly into the DB and returns it with a valid access token. */
 export async function createTestUser(roles: UserRole[] = [UserRole.User], email?: string) {
+  testPasswordHash ??= hashPassword(TEST_PASSWORD);
   const user = await UserModel.create({
+    passwordHash: await testPasswordHash,
     email: email ?? `${roles.join('-')}-${Math.random().toString(36).slice(2, 10)}@test.local`,
     firstName: 'Test',
     lastName: roles.includes(UserRole.Admin) ? 'Admin' : 'User',
     roles,
   });
-  return { user, token: signAccessToken(user.id) };
+  return { user, token: signAccessToken(user.id).token };
 }
 
 /** Removes all documents between tests without dropping indexes. */

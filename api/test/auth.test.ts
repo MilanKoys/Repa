@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
 import { Types } from 'mongoose';
 import { ApiErrorCode, UserRole } from '@repa/shared';
-import { clearDatabase, createTestUser, startTestServer, type TestContext } from './helpers.js';
+import { TEST_PASSWORD, clearDatabase, createTestUser, startTestServer, type TestContext } from './helpers.js';
 import { UserModel } from '../src/models/user.model.js';
 
 // Exercised through POST /api/users, which requires authenticate + requireRole(UserRole.Admin).
 const PATH = '/api/users';
-const validBody = { email: 'new@test.local', firstName: 'New', lastName: 'User' };
+const validBody = { email: 'new@test.local', password: TEST_PASSWORD, firstName: 'New', lastName: 'User' };
 const secret = () => process.env.JWT_SECRET!;
 
 describe('auth middleware', () => {
@@ -49,6 +49,12 @@ describe('auth middleware', () => {
     const res = await post(token);
     assert.equal(res.status, 401);
     assert.match(res.body.error.message, /expired/i);
+  });
+
+  it('rejects an unsigned token with alg "none" (401)', async () => {
+    const { user } = await createTestUser([UserRole.Admin]);
+    const token = jwt.sign({}, '', { algorithm: 'none', subject: user.id });
+    assert.equal((await post(token)).status, 401);
   });
 
   it('rejects a token whose subject is not an ObjectId (401)', async () => {

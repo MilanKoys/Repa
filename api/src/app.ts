@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { HealthState, nowIso, type ApiResponse, type HealthStatus } from '@repa/shared';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
+import { authRouter } from './routes/auth.routes.js';
 import { usersRouter } from './routes/users.routes.js';
 
 export function createApp() {
@@ -15,6 +16,7 @@ export function createApp() {
     res.json(body);
   });
 
+  app.use('/api/auth', authRouter);
   app.use('/api/users', usersRouter);
 
   app.use(notFoundHandler);

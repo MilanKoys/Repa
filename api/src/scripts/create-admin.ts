@@ -1,30 +1,51 @@
 /**
- * Bootstrap an admin (or promote an existing user) and print an access token.
+ * Bootstrap an admin, or promote an existing user to admin.
  * Usage: npm run create-admin -w api -- <email> <firstName> <lastName>
+ * For a new user the password is read from ADMIN_PASSWORD, or prompted for.
  */
+import { createInterface } from 'node:readline/promises';
 import { UserRole, createUserSchema } from '@repa/shared';
+import { hashPassword } from '../auth/password.js';
 import { connectDb, disconnectDb } from '../config/db.js';
-import { signAccessToken } from '../middleware/auth.js';
 import { UserModel } from '../models/user.model.js';
 
+const USAGE = 'Usage: npm run create-admin -w api -- <email> <firstName> <lastName>';
+
 const [email, firstName, lastName] = process.argv.slice(2);
-const parsed = createUserSchema.safeParse({ email, firstName, lastName, roles: [UserRole.Admin] });
-if (!parsed.success) {
-  console.error('Usage: npm run create-admin -w api -- <email> <firstName> <lastName>');
-  for (const issue of parsed.error.issues) console.error(`  ${issue.path.join('.')}: ${issue.message}`);
+if (!email || !firstName || !lastName) {
+  console.error(USAGE);
   process.exit(1);
 }
 
 await connectDb();
 await UserModel.syncIndexes();
 
-const { email: normalizedEmail, firstName: first, lastName: last } = parsed.data;
-const user = await UserModel.findOneAndUpdate(
-  { email: normalizedEmail },
-  { $setOnInsert: { firstName: first, lastName: last }, $addToSet: { roles: UserRole.Admin } },
-  { upsert: true, new: true },
-);
-console.log(`Admin ready: ${user.email} (${user.id})`);
-console.log(`Access token:\n${signAccessToken(user.id)}`);
+const existing = await UserModel.findOne({ email: email.trim().toLowerCase() });
+if (existing) {
+  await UserModel.updateOne({ _id: existing._id }, { $addToSet: { roles: UserRole.Admin } });
+  console.log(`Promoted existing user to admin: ${existing.email} (${existing.id})`);
+} else {
+  const password = process.env.ADMIN_PASSWORD ?? (await prompt('Password for the new admin: '));
+  const parsed = createUserSchema.safeParse({ email, password, firstName, lastName, roles: [UserRole.Admin] });
+  if (!parsed.success) {
+    console.error(USAGE);
+    for (const issue of parsed.error.issues) console.error(`  ${issue.path.join('.')}: ${issue.message}`);
+    await disconnectDb();
+    process.exit(1);
+  }
+  const { password: plain, ...input } = parsed.data;
+  const user = await UserModel.create({ ...input, passwordHash: await hashPassword(plain) });
+  console.log(`Created admin: ${user.email} (${user.id})`);
+}
+console.log('Log in with POST /api/auth/login to get an access token.');
 
 await disconnectDb();
+
+async function prompt(question: string): Promise<string> {
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    return await rl.question(question);
+  } finally {
+    rl.close();
+  }
+}
