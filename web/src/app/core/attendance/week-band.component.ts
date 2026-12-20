@@ -1,7 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { formatMinutes } from '@repa/shared';
 import { subjectClass } from './subject-color';
-import type { SubjectMinutes } from './subject-totals.component';
+
+/** One entry's class and time: all the band needs to draw a segment. */
+export interface SubjectMinutes {
+  subject: string;
+  minutes: number | null;
+}
 
 export enum WeekBandSize {
   Large = 'large',

@@ -8,8 +8,7 @@ import { apiErrorMessage } from '../../core/api/api-error';
 import { AppRoute, routeUrl } from '../../core/app-route';
 import { AttendanceService } from '../../core/attendance/attendance.service';
 import { subjectClass } from '../../core/attendance/subject-color';
-import { SubjectTotalsComponent } from '../../core/attendance/subject-totals.component';
-import { WeekBandComponent } from '../../core/attendance/week-band.component';
+import { WeekBandComponent, WeekBandSize } from '../../core/attendance/week-band.component';
 import { WeekEntriesComponent } from '../../core/attendance/week-entries.component';
 import { WeekStatusBadgeComponent } from '../../core/attendance/week-status-badge.component';
 import { ConfirmDialogComponent } from '../../core/ui/confirm-dialog.component';
@@ -44,7 +43,6 @@ const entryRowId = (index: number) => `entry-${index}`;
     WeekStatusBadgeComponent,
     WeekEntriesComponent,
     WeekBandComponent,
-    SubjectTotalsComponent,
     ConfirmDialogComponent,
   ],
   templateUrl: './attendance-week.page.html',
@@ -63,6 +61,7 @@ export class AttendanceWeekPage implements OnInit {
   protected readonly QUICK_MINUTES = QUICK_MINUTES;
   protected readonly formatMinutes = formatMinutes;
   protected readonly subjectClass = subjectClass;
+  protected readonly WeekBandSize = WeekBandSize;
   protected readonly weeksUrl = routeUrl(AppRoute.Attendance);
 
   protected readonly week = signal<AttendanceWeek | null>(null);

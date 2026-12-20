@@ -4,12 +4,6 @@
 
 .editor { display: grid; gap: var(--space-5); padding: var(--space-5) var(--space-5) 0; overflow: clip; }
 
-/* ---------- The week so far: one band, the total, time per class ---------- */
-.editor__summary { display: grid; gap: var(--space-3); }
-.editor__band { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); }
-.editor__total { display: grid; justify-items: end; margin: 0; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.editor__total strong { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
-.editor__total span { color: var(--color-text-muted); font-size: 0.875rem; }
 
 /* ---------- Entry fields: shared by the composer and an entry being edited ---------- */
 .entry-fields {
@@ -62,24 +56,53 @@
   display: grid;
   gap: var(--space-3);
   padding: var(--space-4);
-  border: 1.5px dashed var(--color-border-strong);
+  border: 1.5px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
   transition: border-color 160ms;
 }
-.composer:focus-within { border-style: solid; border-color: var(--subject, var(--color-link)); }
+.composer:focus-within { border-color: var(--subject, var(--color-link)); }
 .composer__title { margin: 0; font-size: 1rem; font-weight: 800; }
 .composer .field__input { background: var(--color-surface); }
 
-/* ---------- Footer: saved state and the week's actions ---------- */
+/* Live preview: the row being written, in its class colour, before it joins the list. */
+.composer__preview {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr) auto;
+  align-items: stretch;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.composer__tile {
+  display: grid;
+  place-items: center;
+  padding: 0 var(--space-2);
+  background: var(--subject, var(--color-surface-muted));
+  color: var(--subject-ink);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+  transition: background-color 200ms;
+}
+.composer__tile--empty { color: var(--color-text-muted); opacity: 0.6; }
+.composer__ghost { align-self: center; padding: 0 var(--space-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.composer__ghost--empty, .composer__min { color: var(--color-text-muted); }
+.composer__min { align-self: center; padding: 0 var(--space-3); font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .composer__tile { transition: none; } }
+
+
+/* ---------- Footer: the week so far, saved state and the week's actions ---------- */
 .editor__footer {
   position: sticky;
   bottom: 0;
   z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) auto auto;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-3) var(--space-5);
   margin: 0 calc(-1 * var(--space-5));
   padding: var(--space-4) var(--space-5);
@@ -94,8 +117,6 @@
 
 @media (max-width: 36rem) {
   .editor { gap: var(--space-4); padding: var(--space-4) var(--space-4) 0; }
-  .editor__band { grid-template-columns: 1fr; gap: var(--space-2); }
-  .editor__total { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: var(--space-2); }
   .entry-fields {
     grid-template-columns: minmax(0, 1fr) 6rem;
     grid-template-areas:
@@ -108,7 +129,7 @@
   .entry-edit__code { place-items: center start; padding: var(--space-2) var(--space-4); }
   .entry-edit .entry-fields, .composer { padding: var(--space-3); }
   .composer__actions .button--dark { flex: 1; }
-  .editor__footer { margin: 0 calc(-1 * var(--space-4)); padding: var(--space-3) var(--space-4); }
+  .editor__footer { grid-template-columns: 1fr; margin: 0 calc(-1 * var(--space-4)); padding: var(--space-3) var(--space-4); }
   .editor__actions { width: 100%; }
   .editor__actions .button { flex: 1; }
 }

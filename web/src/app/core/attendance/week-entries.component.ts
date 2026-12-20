@@ -1,20 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { formatMinutes, type AttendanceEntry } from '@repa/shared';
 import { subjectClass } from './subject-color';
-import { SubjectTotalsComponent } from './subject-totals.component';
 import { WeekBandComponent } from './week-band.component';
 
-/** Read-only week: the band of the week's time, its total per class, then every entry in full. */
+/** Read-only week: the band of the week's time and its total, then every entry in full. */
 @Component({
   selector: 'app-week-entries',
-  imports: [WeekBandComponent, SubjectTotalsComponent],
+  imports: [WeekBandComponent],
   template: `
     <div class="sheet__summary">
       <div class="sheet__band">
         <app-week-band [entries]="entries()" />
         <p class="sheet__total"><strong>{{ formatMinutes(total()) }}</strong> in {{ entries().length }} {{ entries().length === 1 ? 'entry' : 'entries' }}</p>
       </div>
-      <app-subject-totals [entries]="entries()" />
     </div>
     @if (entries().length) {
       <ol class="entries" aria-label="Entries">

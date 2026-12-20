@@ -219,7 +219,7 @@ Eight print hues (`--subject-0` to `--subject-7`): yellow #e6d96c, sky #93bde9, 
 
 ## Elevation & Depth
 
-Mostly flat, with tonal layering (chalk ground, paper panel, muted composer, coloured class tile). Two shadows only:
+Mostly flat, with tonal layering (chalk ground, paper panel, raised composer, coloured class tile). Two shadows only:
 - **shadow-sm** (`0 1px 2px rgb(23 33 28 / 0.06)`): resting panels.
 - **shadow-lg** (`0 1px 2px rgb(23 33 28 / 0.05), 0 14px 32px -10px rgb(23 33 28 / 0.22)`): things lifted off the page: auth card, toasts, open drawer, an entry open for editing.
 
@@ -227,7 +227,7 @@ Focus is a 3px soft ring (`0 0 0 3px var(--color-focus-ring)`), danger-tinted on
 
 ## Shapes
 
-Gently rounded: 0.375rem for small marks (logo, subject tag, inline actions), 0.5rem for buttons, inputs, entry rows, the composer and the band, 0.75rem for panels and the auth card, full pills for chips and badges. Borders are 1px hairlines; the composer has a 1.5px dashed border (solid in the subject colour while focused), an entry open for editing a 2px border in its subject colour, an entry needing fixes a danger border.
+Gently rounded: 0.375rem for small marks (logo, subject tag, inline actions), 0.5rem for buttons, inputs, entry rows, the composer and the band, 0.75rem for panels and the auth card, full pills for chips and badges. Borders are 1px hairlines; the composer has a 1.5px hairline border and the small shadow (the subject colour while focused), an entry open for editing a 2px border in its subject colour, an entry needing fixes a danger border.
 
 ## Components
 
@@ -252,10 +252,9 @@ Alerts are washed boxes in a state colour (danger default; success, warning, inf
 ### Signature: the week band and entry rows
 - **Week band** (`app-week-band`): one bar, a segment per entry in the order written, coloured by `subjectClass()`, width = share of the week's minutes, 2px gaps. Large (3rem, codes shown where a segment is at least 2.75rem wide) beside the week total; small (0.75rem) on the home card. An empty week is a dashed outline.
 - **Entry row** (`.entry-row`, global): a 4.75rem class tile in the subject colour with the code in Subject Ink, the description, and the minutes right-aligned in 800 tabular figures. Under 36rem the tile spans two lines and the minutes drop under the description.
-- **Read-only week** (`app-week-entries`): band + total, subject legend, then every entry row with its full text (reviewers read every word).
-- **Editor** (`attendance-week` page): saved entries are rows; clicking one opens it in place (`.entry-edit`: the class tile stays, fields beside it, 2px border in the subject colour, shadow-lg, Remove and Done). The **composer** ends the list: Class, What you did, Minutes on one line, quick durations (45 / 90 / 135 min) as chips, and a dark-green **Add entry** button; Enter in any composer field adds the entry and returns focus to Class. Saving with a finished composer adds it first; a half-filled composer stops the save and says so. A sticky footer holds totals, unsaved state and Save / Submit.
+- **Read-only week** (`app-week-entries`): band + total, then every entry row with its full text (reviewers read every word).
+- **Editor** (`attendance-week` page): saved entries are rows; clicking one opens it in place (`.entry-edit`: the class tile stays, fields beside it, 2px border in the subject colour, shadow-lg, Remove and Done). The **composer** leads the card, above the saved entries, because adding is the main job: Class, What you did, Minutes on one line, quick durations (45 / 90 / 135 min) as chips, and a dark-green **Add entry** button; Enter in any composer field adds the entry and returns focus to Class. Saving with a finished composer adds it first; a half-filled composer stops the save and says so. A sticky footer carries the week so far (the small band, the total, unsaved state) beside Save / Submit.
 - **Dark button** (`.button--dark`): blackboard green, for actions inside the page that are not the page's decision (Add entry). Yellow stays for Submit.
-- **Subject legend** (`app-subject-totals`): subject tags with their minutes, largest first.
 - **Subject tag** (`.subject-tag`): the abbreviation as a small coloured mark in lists.
 
 ## Do's and Don'ts

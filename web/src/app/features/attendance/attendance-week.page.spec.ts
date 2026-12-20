@@ -62,6 +62,17 @@ describe('AttendanceWeekPage', () => {
     expect(query(fixture, '[data-testid=unsaved]')).not.toBeNull();
   });
 
+  it('previews the entry being written as the row it will become', async () => {
+    await setup(testWeek());
+    expect(text(fixture, '.composer__ghost')).toBe('What you did appears here');
+    await typeInto(fixture, '#new-subject', 'ZWL');
+    await typeInto(fixture, '#new-description', 'Welding');
+    await typeInto(fixture, '#new-minutes', '90');
+    expect(text(fixture, '.composer__tile')).toBe('ZWL');
+    expect(text(fixture, '.composer__ghost')).toBe('Welding');
+    expect(text(fixture, '.composer__min')).toBe('1 h 30 min');
+  });
+
   it('adds entries from the composer with Enter and saves them in order', async () => {
     await setup(testWeek());
     await typeInto(fixture, '#new-subject', 'ZWL');
